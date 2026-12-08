@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neon-pink: #ff2a75;
+  --color-neon-cyan: #00e5ff;
+  --color-neon-yellow: #ffe600;
+  --color-neon-green: #39ff14;
+  --color-neon-dark: #050508;
+
+  --shadow-neon-pink:
+    0 0 15px rgba(255, 42, 119, 0.5), 0 0 30px rgba(255, 42, 119, 0.2);
+  --shadow-neon-cyan:
+    0 0 15px rgba(0, 229, 255, 0.5), 0 0 30px rgba(0, 229, 255, 0.2);
+  --shadow-neon-yellow:
+    0 0 15px rgba(255, 230, 0, 0.5), 0 0 30px rgba(255, 230, 0, 0.2);
+  --shadow-neon-green:
+    0 0 15px rgba(57, 255, 20, 0.5), 0 0 30px rgba(57, 255, 20, 0.2);
+}
+
+body {
+  background-color: #000000;
+  color: #f1f5f9;
+  font-family: sans-serif;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(255, 42, 119, 0.08) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 85%,
+      rgba(0, 229, 255, 0.08) 0%,
+      transparent 40%
+    );
+  background-attachment: fixed;
+}
+
+::selection {
+  background-color: #ff2a75;
+  color: #ffffff;
+}
+
+/* Cyberpunk Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e1e28;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ff2a75;
+  box-shadow: 0 0 8px #ff2a75;
+}
+
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-indeterminate-bar {
+  animation: indeterminate 1.5s infinite linear;
+}
+
+/* ==========================================================================
+   Animaciones del fondo fijo SVG Tapete PIU 5-Panel (solo transform y opacity)
+   ========================================================================== */
+
+@keyframes piu-step-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.24;
+  }
+  15%,
+  35% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes pad-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes pad-float-mirror {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(5deg);
+  }
+}
+
+@keyframes center-ripple {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.animate-piu-step {
+  animation: piu-step-pulse 2.5s infinite ease-in-out;
+}
+
+.animate-pad-float {
+  animation: pad-float 7s infinite ease-in-out;
+  will-change: transform;
+}
+
+.animate-pad-float-mirror {
+  animation: pad-float-mirror 7.5s infinite ease-in-out;
+  will-change: transform;
+}
+
+.animate-center-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: center-ripple 2.5s infinite cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-piu-step,
+  .animate-pad-float,
+  .animate-pad-float-mirror,
+  .animate-center-ripple {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>Canon-D Games | Reservas Pump It Up Phoenix</title>
+    <meta
+      name="description"
+      content="Sistema oficial de reservación de turnos para cabinas Pump It Up Phoenix en Canon-D Games (Zacatecas, México). Reserva rápida sin cuenta, retos Versus y transmisión en vivo."
+    />
+
+    <!-- Iconos oficiales -->
+    <link rel="icon" type="image/png" href="%BASE_URL%canon-dGames.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%canon-dGames.png" />
+
+    <!-- Open Graph (WhatsApp / Facebook) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content="Canon-D Games" />
+    <meta
+      property="og:title"
+      content="Canon-D Games | Reservas Pump It Up Phoenix"
+    />
+    <meta
+      property="og:description"
+      content="Reserva tu turno en nuestras dos cabinas dedicadas Pump It Up Phoenix en Zacatecas. Sensores optimizados, barras calibradas y transmisión en vivo."
+    />
+    <meta property="og:image" content="%BASE_URL%canon-dGames.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Canon-D Games | Reservas Pump It Up Phoenix"
+    />
+    <meta
+      name="twitter:description"
+      content="Reserva tu turno en nuestras dos cabinas dedicadas Pump It Up Phoenix en Zacatecas."
+    />
+    <meta name="twitter:image" content="%BASE_URL%canon-dGames.png" />
+
+    <!-- Restauración de ruta SPA tras redirección desde 404.html en GitHub Pages -->
+    <script type="text/javascript">
+      (function (l) {
+        if (l.search[1] === "/") {
+          var decoded = l.search
+            .slice(1)
+            .split("&")
+            .map(function (s) {
+              return s.replace(/~and~/g, "&");
+            })
+            .join("?");
+          window.history.replaceState(
+            null,
+            null,
+            l.pathname.slice(0, -1) + decoded + l.hash
+          );
+        }
+      })(window.location);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
