@@ -20,14 +20,15 @@ src/
 ├── components/
 │   ├── admin/          # Tablas, filtros, bloqueos y edición de reglamento
 │   ├── auth/           # ProtectedRoute y UserBadge (solo Admin)
-│   ├── booking/        # Selector de cabina, calendario, cuadrícula, formulario y comprobante
-│   ├── info/           # Tarjeta paginada del reglamento oficial
-│   ├── layout/         # Navbar, Footer, PrivacyNoticeModal y ScrollToTop
+│   ├── booking/        # Cabina, duración, días de semana, horarios, formulario y barra de resumen
+│   ├── home/           # Introducción guiada en 3 pasos, ubicación y horario de atención
+│   ├── info/           # Tarjeta del reglamento oficial del local
+│   ├── layout/         # Navbar, MobileMenu, Footer, PrivacyNoticeModal y ScrollToTop
 │   └── ui/             # ToastContainer, ConfirmModal, ErrorBoundary, DataTable, LoadingOverlay
 ├── config/             # Configuración de horarios, auth y firebaseConfig (lazy + emuladores)
-├── features/           # Módulos cohesivos (admin, auth, booking, schedule-viewer)
+├── features/           # Módulos cohesivos (admin, auth, booking, rules, schedule-viewer)
 ├── hooks/              # useAutoRefreshBookings, useBodyScrollLock, useCurrentTime
-├── pages/              # Home, Reservaciones, AdminLogin (lazy), AdminDashboard (lazy), NotFound
+├── pages/              # Home, Horarios, Reservaciones, MiTurno, AdminLogin (lazy), AdminDashboard (lazy), NotFound
 ├── schemas/            # Esquemas de validación Zod (reservas, búsqueda por PIN, login admin)
 ├── services/           # Contratos I*Service, implementaciones Mock y servicios Firebase
 ├── store/              # Stores Zustand (bookingStore, authStore, rulesStore, uiStore)
@@ -46,7 +47,7 @@ Toda interacción de red está desacoplada detrás de `IAuthService`, `IBookingS
 ## Reglas de Negocio
 
 1. **Ventana de reserva:** Lunes a Sábado exclusivamente dentro de la semana en curso (Domingos y semanas futuras permanecen inhabilitados).
-2. **Horario operativo:** Bloques de 30 minutos desde `14:30` hasta `22:00` hrs (`2:30 PM - 10:00 PM`), con duraciones seleccionables de **60, 90 o 120 minutos**.
+2. **Horario operativo:** Bloques de 30 minutos desde `14:30` hasta `22:00` hrs (`2:30 PM - 10:00 PM`), con duraciones seleccionables de **30, 60, 90 o 120 minutos**.
 3. **Gestión sin cuenta (Jugador):** Al reservar se ingresa _Nickname_, _Teléfono/WhatsApp (10 dígitos)_, _Correo opcional_ y un **PIN de 4 dígitos**. Con Teléfono + PIN el jugador consulta o cancela sus turnos.
 4. **Política de cancelación:** Los jugadores pueden cancelar hasta **un día antes** de la fecha reservada; el Administrador puede liberar cualquier turno o bloquear bloques por mantenimiento en cualquier momento.
 5. **Formato de fechas:** Todas las fechas visibles y resúmenes emplean formato `DD/MM/YYYY`.
@@ -115,7 +116,7 @@ Toda interacción de red está desacoplada detrás de `IAuthService`, `IBookingS
 
 ## Despliegue en GitHub Pages (Modo Demo / Mock)
 
-El proyecto incluye despliegue continuo mediante **GitHub Actions** (`.github/workflows/deploy.yml`), detección automática de la subruta del repositorio (`VITE_BASE_PATH`) y redirección SPA (`public/404.html`) para soportar recargas directas en `/reservaciones` o `/admin`.
+El proyecto incluye despliegue continuo mediante **GitHub Actions** (`.github/workflows/deploy.yml`), detección automática de la subruta del repositorio (`VITE_BASE_PATH`) y redirección SPA (`public/404.html`) para soportar recargas directas en `/horarios`, `/reservaciones`, `/mi-turno` o `/admin`.
 
 1. En tu repositorio de GitHub, ve a **Settings → Pages** y en **Build and deployment → Source** selecciona **GitHub Actions**.
 2. Si aún no has inicializado Git en la carpeta local, súbelo a la rama `main`:

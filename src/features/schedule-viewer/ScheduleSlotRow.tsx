@@ -12,6 +12,7 @@ interface ScheduleSlotRowProps {
   slotStatus: SlotDetailedStatus;
   theme: MachineThemeConfig;
   isBookingAllowed: boolean;
+  hideReserveButton?: boolean;
   onReserve: () => void;
 }
 
@@ -20,6 +21,7 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
   slotStatus,
   theme,
   isBookingAllowed,
+  hideReserveButton = false,
   onReserve,
 }) => {
   const endTime = calculateEndTime24(slotTime, 30);
@@ -60,7 +62,7 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
         </div>
 
         <div className="min-w-0 flex-1 truncate">
-          {canReserve && (
+          {canReserve && !hideReserveButton && (
             <button
               type="button"
               onClick={onReserve}
@@ -69,6 +71,12 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
               <span>Reservar</span>
               <FaArrowRight className="text-[9px]" />
             </button>
+          )}
+
+          {canReserve && hideReserveButton && (
+            <span className="inline-flex items-center gap-1 text-xs text-emerald-300 font-bold">
+              Disponible
+            </span>
           )}
 
           {(isExpired || (isAvailable && !isBookingAllowed)) && (

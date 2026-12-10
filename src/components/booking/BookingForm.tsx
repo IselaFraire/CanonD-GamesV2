@@ -1,28 +1,23 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Eye, EyeOff } from "lucide-react";
 import {
-  FaUser,
-  FaPhone,
-  FaKey,
-  FaEnvelope,
-  FaCheck,
-  FaUserFriends,
-} from "react-icons/fa";
-import { CustomSelect } from "../ui/CustomSelect";
-import { bookingFormSchema, sessionTypes } from "../../schemas/bookingSchema";
-import type { BookingFormData } from "../../schemas/bookingSchema";
+  bookingFormSchema,
+  type BookingFormData,
+} from "../../schemas/bookingSchema";
 import { useBookingStore } from "../../store/bookingStore";
 import { useBookingFormLiveStore } from "../../store/bookingFormLiveStore";
 import { useUiStore } from "../../store/uiStore";
-import type { BookingSlot, SessionType } from "../../types";
+import type { BookingSlot } from "../../types";
 import { SLOT_DURATION_MINUTES } from "../../config/scheduleConfig";
 import {
   isDateWithinAllowedBookingWeek,
   isTimeSlotPast,
 } from "../../utils/dateUtils";
+import { ModalitySelector, type FriendlyModalityKey } from "./ModalitySelector";
 
-const EMPTY_BOOKING_FORM: BookingFormData = {
+const EMPTY_FORM: BookingFormData = {
   nickname: "",
   phone: "",
   email: "",
@@ -33,7 +28,13 @@ const EMPTY_BOOKING_FORM: BookingFormData = {
   streamFacebookLive: false,
 };
 
-export const BookingForm: React.FC = () => {
+export interface BookingFormProps {
+  isHighlighted?: boolean;
+}
+
+export const BookingForm: React.FC<BookingFormProps> = ({
+  isHighlighted = false,
+}) => {
   const {
     selectedMachine,
     selectedDate,
@@ -41,13 +42,12 @@ export const BookingForm: React.FC = () => {
     selectedDuration,
     addBooking,
   } = useBookingStore();
-
   const { setLiveFields, resetLiveFields, resetTrigger } =
     useBookingFormLiveStore();
-
   const { showLoader, hideLoader, addToast } = useUiStore();
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [showPin, setShowPin] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     register,
@@ -58,90 +58,96 @@ export const BookingForm: React.FC = () => {
     formState: { errors },
   } = useForm<BookingFormData>({
     resolver: zodResolver(bookingFormSchema),
-    defaultValues: EMPTY_BOOKING_FORM,
+    defaultValues: EMPTY_FORM,
   });
 
-  // Limpiar los inputs del formulario cuando se dispare un reinicio desde BookingSummary
   useEffect(() => {
-    if (resetTrigger > 0) {
-      reset(EMPTY_BOOKING_FORM);
-    }
+    if (resetTrigger > 0) reset(EMPTY_FORM);
   }, [resetTrigger, reset]);
 
-  // Limpiar previsualización al desmontar la vista
-  useEffect(() => {
-    return () => {
-      useBookingFormLiveStore.getState().resetLiveFields();
-    };
-  }, []);
+  useEffect(
+    () => () => useBookingFormLiveStore.getState().resetLiveFields(),
+    [],
+  );
 
-  const watchedValues = useWatch({ control });
+  const watched = useWatch({ control });
 
-  // Sincronizar en tiempo real los valores de previsualización con BookingSummary sin bucles
   useEffect(() => {
-    if (!watchedValues) return;
+    if (!watched) return;
     setLiveFields({
-      nickname: watchedValues.nickname || "",
-      phone: watchedValues.phone || "",
-      email: watchedValues.email || "",
-      sessionType: watchedValues.sessionType || "Entrenamiento",
-      allowVersus: Boolean(watchedValues.allowVersus),
-      partnerName: watchedValues.partnerName || "",
-      streamFacebookLive: Boolean(watchedValues.streamFacebookLive),
+      nickname: watched.nickname || "",
+      phone: watched.phone || "",
+      email: watched.email || "",
+      sessionType: watched.sessionType || "Entrenamiento",
+      allowVersus: Boolean(watched.allowVersus),
+      partnerName: watched.partnerName || "",
+      streamFacebookLive: Boolean(watched.streamFacebookLive),
     });
-  }, [watchedValues, setLiveFields]);
+  }, [watched, setLiveFields]);
 
   const isM1 = selectedMachine === "machine-1";
-  const themeColorClass = isM1
-    ? "focus:ring-[#ff2a75] focus:border-[#ff2a75]"
-    : "focus:ring-[#00e5ff] focus:border-[#00e5ff]";
+  const focusRing = isM1
+    ? "focus:border-neon-pink focus:ring-1 focus:ring-neon-pink"
+    : "focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan";
 
-  const currentSessionType = watchedValues?.sessionType ?? "Entrenamiento";
-  const isStreamChecked = Boolean(watchedValues?.streamFacebookLive);
+  const sessionType = watched?.sessionType ?? "Entrenamiento";
+  const allowVersus = Boolean(watched?.allowVersus);
+  const needsPartner = sessionType === "Online match" || allowVersus;
+  const isFormComplete =
+    (watched?.nickname?.trim().length ?? 0) >= 2 &&
+    /^\d{10}$/.test(watched?.phone?.trim() ?? "") &&
+    /^\d{4}$/.test(watched?.cancellationPin?.trim() ?? "") &&
+    (!needsPartner || (watched?.partnerName?.trim().length ?? 0) >= 2);
 
-  const hasSlots = selectedSlots.length > 0;
+  const handleModalityChange = (key: FriendlyModalityKey) => {
+    if (key === "online") {
+      setValue("sessionType", "Online match", { shouldValidate: true });
+      setValue("allowVersus", true, { shouldValidate: true });
+      setValue("streamFacebookLive", true, { shouldValidate: true });
+    } else if (key === "league") {
+      setValue("sessionType", "Random liga", { shouldValidate: true });
+      setValue("allowVersus", false, { shouldValidate: true });
+      setValue("partnerName", "");
+    } else if (key === "companion") {
+      setValue("sessionType", "Entrenamiento", { shouldValidate: true });
+      setValue("allowVersus", true, { shouldValidate: true });
+    } else {
+      setValue("sessionType", "Entrenamiento", { shouldValidate: true });
+      setValue("allowVersus", false, { shouldValidate: true });
+      setValue("partnerName", "");
+    }
+  };
 
   const onSubmit = async (data: BookingFormData) => {
-    if (!hasSlots || !selectedDate || isLoading) return;
-
-    // Validación de regla de negocio: solo semana en curso y domingos inhabilitados
+    if (selectedSlots.length === 0 || !selectedDate || isSubmitting) return;
     if (!isDateWithinAllowedBookingWeek(selectedDate)) {
       addToast(
         "warning",
-        "Por regla del sistema, las reservaciones solo pueden realizarse dentro de la semana en curso (Lunes a Sábado). Los domingos y semanas posteriores permanecen inhabilitados.",
+        "Solo se permite reservar de lunes a sábado de la semana actual.",
       );
       return;
     }
-
     if (
-      selectedSlots.some((slot) =>
-        isTimeSlotPast(selectedDate, slot, SLOT_DURATION_MINUTES),
+      selectedSlots.some((s) =>
+        isTimeSlotPast(selectedDate, s, SLOT_DURATION_MINUTES),
       )
     ) {
       addToast(
         "warning",
-        "Uno o más de los bloques horarios seleccionados ya finalizaron. Por favor elige un horario vigente.",
+        "El horario elegido ya concluyó. Elige otro bloque disponible.",
       );
       return;
     }
-
-    setIsLoading(true);
-    const machineName = isM1
-      ? "Phoenix 2 (Máquina 1)"
-      : "Phoenix 2 (Máquina 2)";
-    showLoader(`APARTANDO TURNO // ${machineName}`);
-
-    const sortedSlots = [...selectedSlots].sort();
-    const startTime = sortedSlots[0];
-    const duration = selectedSlots.length * 30; // 30 min por bloque seleccionado
-
+    setIsSubmitting(true);
+    showLoader(`APARTANDO TURNO // ${isM1 ? "Máquina 1" : "Máquina 2"}`);
     try {
+      const sorted = [...selectedSlots].sort();
       const newBooking: BookingSlot = {
         id: crypto.randomUUID(),
         machineId: selectedMachine,
         date: selectedDate,
-        time: startTime,
-        durationMinutes: duration > 0 ? duration : selectedDuration,
+        time: sorted[0],
+        durationMinutes: sorted.length * 30 || selectedDuration,
         bookedBy: {
           nickname: data.nickname.trim(),
           phone: data.phone.trim(),
@@ -157,329 +163,193 @@ export const BookingForm: React.FC = () => {
         streamFacebookLive: data.streamFacebookLive,
         createdAt: new Date().toISOString(),
       };
-
       await addBooking(newBooking);
-
-      // Limpiar inmediatamente los campos del formulario y del resumen en vivo
-      reset(EMPTY_BOOKING_FORM);
+      reset(EMPTY_FORM);
       resetLiveFields();
-
       useBookingStore.getState().setLastConfirmedBooking(newBooking);
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "No se pudo completar la reservación. Intenta nuevamente.";
-      addToast("error", message);
+    } catch (err) {
+      addToast(
+        "error",
+        err instanceof Error ? err.message : "No se pudo completar la reserva.",
+      );
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
       hideLoader();
     }
   };
 
-  const isOnlineMatch = currentSessionType === "Online match";
-  const isVersusChecked = Boolean(watchedValues?.allowVersus);
-
   return (
-    <div className="w-full space-y-6 relative z-30">
+    <section
+      id="booking-step-5"
+      className={`p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border transition-all scroll-mt-24 ${
+        isHighlighted
+          ? "border-neon-yellow shadow-[0_0_22px_rgba(255,230,0,0.3)]"
+          : "border-white/10"
+      }`}
+    >
+      <div className="flex items-center gap-2.5 mb-1">
+        <span
+          className={`w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+            isFormComplete
+              ? "bg-neon-green/20 border-neon-green text-neon-green"
+              : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
+          }`}
+        >
+          {isFormComplete ? <Check className="w-3.5 h-3.5" /> : "5"}
+        </span>
+        <h2 className="text-base font-extrabold text-white">
+          5. Tus datos para apartar
+        </h2>
+      </div>
+
       <form
         id="booking-form"
         onSubmit={handleSubmit(onSubmit)}
-        className="p-6 rounded-xl bg-black/40 backdrop-blur-md border border-white/10 space-y-6"
+        className="space-y-4"
       >
-        {/* Datos de Contacto y Seguridad del Jugador */}
-        <div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Nickname */}
-            <div>
-              <label
-                htmlFor="booking-nickname"
-                className="block text-xs font-bold text-white mb-1"
-              >
-                Nombre / Nickname *
-              </label>
-              <div className="relative">
-                <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                <input
-                  id="booking-nickname"
-                  type="text"
-                  placeholder="Ej. FEEMT_Master"
-                  {...register("nickname")}
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-400 text-xs outline-none transition-colors ${themeColorClass}`}
-                />
-              </div>
-              {errors.nickname && (
-                <p className="text-xs text-rose-500 mt-1">
-                  {errors.nickname.message}
-                </p>
-              )}
-            </div>
-
-            {/* Teléfono / WhatsApp */}
-            <div>
-              <label
-                htmlFor="booking-phone"
-                className="block text-xs font-bold text-white mb-1"
-              >
-                Teléfono / WhatsApp (10 dígitos) *
-              </label>
-              <div className="relative">
-                <FaPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                <input
-                  id="booking-phone"
-                  type="tel"
-                  maxLength={10}
-                  placeholder="Ej. 5512345678"
-                  {...register("phone")}
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-400 text-xs outline-none transition-colors ${themeColorClass}`}
-                />
-              </div>
-              {errors.phone && (
-                <p className="text-xs text-rose-500 mt-1">
-                  {errors.phone.message}
-                </p>
-              )}
-            </div>
-
-            {/* Email Opcional */}
-            <div>
-              <label
-                htmlFor="booking-email"
-                className="block text-xs font-bold text-white mb-1"
-              >
-                Correo Electrónico{" "}
-                <span className="text-zinc-500">(Opcional)</span>
-              </label>
-              <div className="relative">
-                <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                <input
-                  id="booking-email"
-                  type="email"
-                  placeholder="ejemplo@correo.com"
-                  {...register("email")}
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-400 text-xs outline-none transition-colors ${themeColorClass}`}
-                />
-              </div>
-              {errors.email && (
-                <p className="text-xs text-rose-500 mt-1">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            {/* PIN de Cancelación */}
-            <div>
-              <label
-                htmlFor="booking-pin"
-                className="block text-xs font-bold text-white mb-1"
-              >
-                PIN Cancelación (4 dígitos) *
-              </label>
-              <div className="relative">
-                <FaKey className="absolute left-3 top-1/2 -translate-y-1/2 text-neon-yellow text-xs" />
-                <input
-                  id="booking-pin"
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="****"
-                  {...register("cancellationPin")}
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-400 text-xs outline-none transition-colors ${themeColorClass}`}
-                />
-              </div>
-              {errors.cancellationPin && (
-                <p className="text-xs text-rose-500 mt-1">
-                  {errors.cancellationPin.message}
-                </p>
-              )}
-            </div>
-          </div>
-          <p className="text-zinc-400 text-xs mt-2">
-            Nota: Este PIN te permitirá consultar o cancelar tu reserva en
-            cualquier momento sin crear contraseñas.
-          </p>
-        </div>
-
-        {/* Configuración de Sesión y Transmisión: 2 Columnas en escritorio, 1 Columna en móvil */}
-        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-white/10 ">
-          {/* Columna 1: Tipo de Sesión, Permitir compartir y Nombre del rival / compañero */}
-          <div className="pt-4 bg-black/50 space-y-4">
-            {/* Select de Tipo de Sesión Custom */}
-            <div className="relative z-50">
-              <CustomSelect<SessionType>
-                label="Tipo de Sesión"
-                labelClassName="block text-xs font-bold text-white mb-2"
-                value={currentSessionType}
-                onChange={(val) => {
-                  setValue("sessionType", val, {
-                    shouldValidate: true,
-                  });
-                  if (val === "Online match") {
-                    setValue("streamFacebookLive", true, {
-                      shouldValidate: true,
-                    });
-                    setValue("allowVersus", true, { shouldValidate: true });
-                  }
-                }}
-                colorScheme={isM1 ? "pink" : "cyan"}
-                options={sessionTypes.map((type) => ({
-                  value: type,
-                  label: type,
-                }))}
-                placeholder="Selecciona tipo de sesión"
-                error={errors.sessionType?.message}
-              />
-            </div>
-
-            {/* Caso 1: Online Match */}
-            {isOnlineMatch && (
-              <div className="space-y-3 pt-2 border-t border-white/5 animate-fade-in">
-                <div>
-                  <label
-                    htmlFor="booking-partnerName"
-                    className="block text-xs font-bold text-white mb-1"
-                  >
-                    Nombre del rival / oponente *
-                  </label>
-                  <div className="relative">
-                    <FaUserFriends className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                    <input
-                      id="booking-partnerName"
-                      type="text"
-                      placeholder="Ej. Rival_PUMP99"
-                      {...register("partnerName")}
-                      className={`w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-100 text-xs outline-none transition-colors ${themeColorClass}`}
-                    />
-                  </div>
-                  {errors.partnerName && (
-                    <p className="text-xs text-rose-500 mt-1">
-                      {errors.partnerName.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Caso 2: Entrenamiento, Random liga o N/A */}
-            {!isOnlineMatch && (
-              <div className="space-y-4 pt-2 border-t border-white/10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-white block">
-                      Permitir compartir máquina
-                    </span>
-                    <span className="text-xs text-zinc-400">
-                      Habilita el segundo tapete para jugar en pareja o versus
-                      casual durante tu sesión.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextVal = !isVersusChecked;
-                      setValue("allowVersus", nextVal, {
-                        shouldValidate: true,
-                      });
-                      if (!nextVal) {
-                        setValue("partnerName", "");
-                      }
-                    }}
-                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isVersusChecked
-                        ? isM1
-                          ? "bg-[#ff2a75]"
-                          : "bg-[#00e5ff]"
-                        : "bg-slate-800"
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                        isVersusChecked ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Si se activa compartir máquina, solicitar el nombre de la persona */}
-                {isVersusChecked && (
-                  <div className="pt-3 border-t border-white/10 animate-fade-in">
-                    <label
-                      htmlFor="booking-partnerName"
-                      className="block text-xs font-bold text-white mb-1"
-                    >
-                      Nombre de la persona con la que compartirás la máquina *
-                    </label>
-                    <div className="relative">
-                      <FaUserFriends className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                      <input
-                        id="booking-partnerName"
-                        type="text"
-                        placeholder="Ej. JuanitoPump / Amigo"
-                        {...register("partnerName")}
-                        className={`w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-100 text-xs outline-none transition-colors ${themeColorClass}`}
-                      />
-                    </div>
-                    {errors.partnerName && (
-                      <p className="text-xs text-rose-500 mt-1">
-                        {errors.partnerName.message}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Columna 2: Checkbox Transmisión en vivo por Facebook */}
-          <div className="pt-4 sm:pl-4 bg-black/50 flex flex-col justify-start">
-            <span className="block text-xs font-bold text-white mb-2">
-              Transmisión en Vivo
-            </span>
-            <label className="group relative flex items-center gap-4 w-full p-2 rounded-lg border border-white/5 bg-black/30 hover:bg-black/50 transition-all duration-300 select-none cursor-pointer">
-              <input
-                type="checkbox"
-                {...register("streamFacebookLive")}
-                className="sr-only"
-              />
-
-              {/* Caja del Checkbox personalizada con Glow (lado izquierdo) */}
-              <div
-                className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all duration-200 shrink-0 ${
-                  isStreamChecked
-                    ? isM1
-                      ? "bg-[#ff2a75] border-[#ff2a75] text-white shadow-[0_0_10px_#ff2a75]"
-                      : "bg-[#00e5ff] border-[#00e5ff] text-black shadow-[0_0_10px_#00e5ff]"
-                    : "border-white/20 bg-black/50 group-hover:border-white/40"
-                }`}
-              >
-                <FaCheck
-                  className={`text-[10px] transition-transform duration-200 ${
-                    isStreamChecked ? "scale-100" : "scale-0 opacity-0"
-                  }`}
-                />
-              </div>
-
-              {/* Textos descriptivos */}
-              <div className="flex flex-col">
-                <span
-                  className={`block text-xs font-bold transition-colors ${
-                    isStreamChecked
-                      ? isM1
-                        ? "text-[#ff2a75]"
-                        : "text-[#00e5ff]"
-                      : "text-white"
-                  }`}
-                >
-                  Transmisión en vivo por Facebook
-                </span>
-                <span className="text-zinc-400 text-[11px] leading-tight">
-                  Streaming automático en la fanpage oficial
-                </span>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label
+              htmlFor="b-nickname"
+              className="block text-sm font-bold text-white mb-1"
+            >
+              Tu nombre o apodo *
             </label>
+            <input
+              id="b-nickname"
+              type="text"
+              placeholder="Ej. Carlos o CharliePump"
+              {...register("nickname")}
+              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+            />
+            {errors.nickname && (
+              <p className="text-xs text-rose-400 mt-1">
+                {errors.nickname.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="b-phone"
+              className="block text-sm font-bold text-white mb-1"
+            >
+              Tu WhatsApp / Celular (10 dígitos) *
+            </label>
+            <input
+              id="b-phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="Ej. 4921234567"
+              {...register("phone")}
+              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+            />
+            {errors.phone && (
+              <p className="text-xs text-rose-400 mt-1">
+                {errors.phone.message}
+              </p>
+            )}
           </div>
         </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label
+              htmlFor="b-pin"
+              className="block text-sm font-bold text-white mb-0.5"
+            >
+              Inventa un PIN de 4 números *
+            </label>
+
+            <div className="relative">
+              <input
+                id="b-pin"
+                type={showPin ? "text" : "password"}
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="Ej. 1234"
+                {...register("cancellationPin")}
+                className={`w-full pl-3.5 pr-24 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPin((p) => !p)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-zinc-200 hover:text-white flex items-center gap-1 cursor-pointer"
+              >
+                {showPin ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" />
+                )}
+                <span>{showPin ? "Ocultar" : "Ver"}</span>
+              </button>
+            </div>
+            {errors.cancellationPin && (
+              <p className="text-xs text-rose-400 mt-1">
+                {errors.cancellationPin.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="b-email"
+              className="block text-sm font-bold text-white mb-0.5"
+            >
+              Correo electrónico{" "}
+              <span className="text-zinc-400 font-normal">(Opcional)</span>
+            </label>
+
+            <input
+              id="b-email"
+              type="email"
+              placeholder="ejemplo@correo.com"
+              {...register("email")}
+              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+            />
+            {errors.email && (
+              <p className="text-xs text-rose-400 mt-1">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <ModalitySelector
+          isMachine1={isM1}
+          sessionType={sessionType}
+          allowVersus={allowVersus}
+          streamFacebookLive={Boolean(watched?.streamFacebookLive)}
+          onSelectModality={handleModalityChange}
+          onToggleStream={(checked) => setValue("streamFacebookLive", checked)}
+        />
+
+        {needsPartner && (
+          <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/15">
+            <label
+              htmlFor="b-partner"
+              className="block text-sm font-bold text-white mb-1"
+            >
+              {sessionType === "Online match"
+                ? "Nombre de tu rival / oponente *"
+                : "Nombre de la persona con quien compartirás cabina *"}
+            </label>
+            <input
+              id="b-partner"
+              type="text"
+              placeholder="Ej. Ana / RivalPump"
+              {...register("partnerName")}
+              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+            />
+            {errors.partnerName && (
+              <p className="text-xs text-rose-400 mt-1">
+                {errors.partnerName.message}
+              </p>
+            )}
+          </div>
+        )}
       </form>
-    </div>
+    </section>
   );
 };

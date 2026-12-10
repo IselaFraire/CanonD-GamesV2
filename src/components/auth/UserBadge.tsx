@@ -1,9 +1,9 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { FaSignOutAlt } from "react-icons/fa";
+import { LogOut, Shield } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 
-interface UserBadgeProps {
+export interface UserBadgeProps {
   /** Indica si se renderiza en la versión móvil (layout expandido) */
   isMobile?: boolean;
   /** Callback opcional al interactuar (ej. cerrar menú móvil) */
@@ -21,44 +21,37 @@ export const UserBadge: React.FC<UserBadgeProps> = ({
     if (onAction) onAction();
   };
 
-  // Si no está autenticado o no es admin, no se muestra ningún botón/enlace de login o admin
-  if (!isAuthenticated || !user || !isAdmin) {
-    return null;
-  }
-
-  if (isMobile) {
+  if (!isAuthenticated || !user || !isAdmin || isMobile) {
     return null;
   }
 
   return (
-    <div className="flex items-center gap-2.5 pl-3 border-l border-white/10">
-      {/* Botón / Chip hacia Panel de Admin en Desktop */}
+    <div className="flex items-center gap-1.5 lg:gap-2 pl-2.5 lg:pl-3 border-l border-white/10 shrink-0">
       <NavLink
         to="/admin"
-        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-black/60 transition-all group"
+        title="Panel de administración"
+        className={({ isActive }) =>
+          `flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-bold border transition-all whitespace-nowrap ${
+            isActive
+              ? "bg-neon-yellow/15 border-neon-yellow text-neon-yellow shadow-[0_0_10px_rgba(255,230,0,0.3)]"
+              : "bg-white/5 border-neon-yellow/35 text-neon-yellow hover:bg-neon-yellow/10 hover:border-neon-yellow"
+          }`
+        }
       >
-        {/* <div className="w-8 h-8 rounded-full border border-neon-pink/50 bg-neon-pink/15 flex items-center justify-center text-xs font-bold text-neon-pink shrink-0 shadow-[0_0_8px_rgba(255,42,119,0.3)]">
-          <FaUserShield className="w-4 h-4" />
-        </div> */}
-
-        <div className="text-left leading-tight pr-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm font-bold uppercase text-neon-yellow tracking-tight truncate">
-              {/* {user.nickname} */}Panel de administración
-            </span>
-          </div>
-        </div>
+        <Shield className="w-3.5 h-3.5 shrink-0" />
+        <span className="xl:hidden">Admin</span>
+        <span className="hidden xl:inline">Panel Admin</span>
       </NavLink>
 
-      {/* Botón Salir */}
       <button
         type="button"
         onClick={handleLogout}
         title="Cerrar sesión"
         aria-label="Cerrar sesión"
-        className="font-bold  text-red-400 hover:text-white flex items-center justify-center transition-all cursor-pointer hover:border-red-500 shadow-[0_0_8px_rgba(239,68,68,0.2)] active:scale-95"
+        className="px-2.5 py-1.5 rounded-lg border border-red-500/30 bg-red-950/30 hover:bg-red-600/25 hover:border-red-500 text-red-400 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
       >
-        <FaSignOutAlt className="w-4 h-4" />
+        <LogOut className="w-3.5 h-3.5 shrink-0" />
+        <span className="hidden xl:inline">Salir</span>
       </button>
     </div>
   );

@@ -15,7 +15,14 @@ import {
 export { HOME_SCHEDULE_SLOTS };
 export type { DayOption, SlotDetailedStatus };
 
-export const MachineScheduleAccordion: React.FC = () => {
+export interface MachineScheduleAccordionProps {
+  hideReserveButtons?: boolean;
+  hideSectionTitle?: boolean;
+}
+
+export const MachineScheduleAccordion: React.FC<
+  MachineScheduleAccordionProps
+> = ({ hideReserveButtons = false, hideSectionTitle = false }) => {
   const {
     activeDate,
     daysOfWeek,
@@ -42,15 +49,21 @@ export const MachineScheduleAccordion: React.FC = () => {
   });
 
   return (
-    <section className="w-full max-w-6xl mx-auto my-8">
+    <section
+      className={`w-full max-w-6xl mx-auto ${
+        hideSectionTitle ? "mt-4 mb-2" : "my-8"
+      }`}
+    >
       {/* Encabezado de Sección */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Consulta de Horarios
-          </h2>
+      {!hideSectionTitle && (
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Consulta de Horarios
+            </h2>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 1. Selector de Día Compacto Superior */}
       <ScheduleDaySelector
@@ -97,6 +110,7 @@ export const MachineScheduleAccordion: React.FC = () => {
             stats={machine1Stats}
             getSlotStatus={(time) => getSlotStatus("machine-1", time)}
             isBookingAllowed={isBookingAllowed}
+            hideReserveButtons={hideReserveButtons}
             onSlotSelect={(slotTime) => handleSlotSelect("machine-1", slotTime)}
           />
 
@@ -108,6 +122,7 @@ export const MachineScheduleAccordion: React.FC = () => {
             stats={machine2Stats}
             getSlotStatus={(time) => getSlotStatus("machine-2", time)}
             isBookingAllowed={isBookingAllowed}
+            hideReserveButtons={hideReserveButtons}
             onSlotSelect={(slotTime) => handleSlotSelect("machine-2", slotTime)}
           />
         </div>

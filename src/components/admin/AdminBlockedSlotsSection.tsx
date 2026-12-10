@@ -67,7 +67,7 @@ export const AdminBlockedSlotsSection: React.FC<
   const isM1Active = activeMachine === "machine-1";
 
   return (
-    <div className="bg-black/40 backdrop-blur-sm border border-white/20 rounded-lg overflow-hidden shadow-xl">
+    <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg overflow-hidden shadow-xl">
       {/* Encabezado y Tabs por Máquina */}
       <div className="p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-white uppercase font-bold">
@@ -79,7 +79,7 @@ export const AdminBlockedSlotsSection: React.FC<
         <div
           role="tablist"
           aria-label="Filtrar bloqueos por máquina"
-          className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-black/70 border border-white/15"
+          className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-black/70 border border-white/10"
         >
           {MACHINE_TABS.map((tab) => {
             const isSelected = activeMachine === tab.id;

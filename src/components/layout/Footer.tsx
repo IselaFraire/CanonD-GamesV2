@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Clock, MapPin, Phone } from "lucide-react";
+import { Clock, MapPin, Video } from "lucide-react";
 import { PrivacyNoticeModal } from "./PrivacyNoticeModal";
 
 export const Footer: React.FC = () => {
@@ -11,118 +11,64 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="w-full bg-black/80 border-t border-white/10 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-sm">
-          <div>
-            <h4 className="text-white font-bold tracking-wider uppercase mb-3">
-              Menú
-            </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li>
-                <NavLink
-                  to="/"
-                  onClick={handleScrollTop}
-                  className="hover:text-neon-cyan transition-colors"
-                >
-                  Inicio
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  to="/reservaciones"
-                  onClick={handleScrollTop}
-                  className="hover:text-neon-cyan transition-colors"
-                >
-                  Sistema de Reservas
-                </NavLink>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setShowPrivacyModal(true)}
-                  className="hover:text-neon-yellow transition-colors cursor-pointer"
-                >
-                  Aviso de Privacidad
-                </button>
-              </li>
-              <li>
-                <NavLink
-                  to="/admin/login"
-                  onClick={handleScrollTop}
-                  className="hover:text-neon-pink transition-colors text-zinc-500 hover:text-white"
-                >
-                  Acceso Personal / Admin
-                </NavLink>
-              </li>
-            </ul>
-          </div>
+    <footer className="w-full bg-black/85 backdrop-blur-md border-t border-white/10 mt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+        {/* Fila práctica de contacto y canales directos */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs text-slate-300">
+          <span className="flex items-center gap-2">
+            <Clock className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
+            <span>Lun – Sáb • 2:30 PM – 10:00 PM</span>
+          </span>
 
-          <div>
-            <h4 className="font-bold tracking-wider uppercase mb-3 text-neon-pink">
-              Info
-            </h4>
-            <p className="text-slate-400 text-xs leading-relaxed">
-              Espacio privado de entrenamiento competitivo para Pump It Up
-              Phoenix. Mantenimiento premium, tapetes ajustados y audio de alta
-              fidelidad.
-            </p>
-          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Lauro+G.+Caloca+304,+Zacatecas,+Mexico"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 hover:text-neon-cyan transition-colors underline-offset-2 hover:underline"
+            >
+              <MapPin className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
+              <span>Lauro G. Caloca #304, Zacatecas</span>
+            </a>
 
-          <div>
-            <h4 className="text-white font-bold tracking-wider uppercase mb-3">
-              Contacto
-            </h4>
-            <p className="text-xs text-slate-400 mb-2 flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
-              <span>Horario: Lun - Sáb (2:30 - 10:00 hrs)</span>
-            </p>
-            <p className="text-xs text-slate-400 mb-2 flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
-              <a
-                href="https://wa.me/524921181610"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-neon-cyan transition-colors underline-offset-2 hover:underline"
-              >
-                WhatsApp: +52 (492) 118-1610
-              </a>
-            </p>
-            <p className="text-xs text-slate-400 flex items-start gap-2">
-              <MapPin className="w-3.5 h-3.5 text-neon-cyan shrink-0 mt-0.5" />
-              <a
-                href="https://www.google.com/maps/search/?api=1&query=Lauro+G.+Caloca+304,+Zacatecas,+Mexico"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-neon-cyan transition-colors underline-offset-2 hover:underline"
-              >
-                Localización: Lauro G. Caloca #304, Zacatecas, México
-              </a>
-            </p>
-          </div>
-
-          <div>
-            <h4 className="text-white font-bold tracking-wider uppercase mb-3">
-              Comunidad
-            </h4>
-            <div className="flex gap-3">
-              <a
-                href="https://www.facebook.com/CanonDGames"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded bg-white/5 border border-white/10 flex items-center justify-center text-xs text-slate-300 hover:border-neon-cyan hover:text-neon-cyan hover:shadow-neon-cyan transition-all"
-              >
-                FB
-              </a>
-            </div>
+            <a
+              href="https://www.facebook.com/CanonDGames"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 hover:text-neon-pink transition-colors underline-offset-2 hover:underline"
+            >
+              <Video className="w-3.5 h-3.5 text-neon-pink shrink-0" />
+              <span>Facebook / Streams</span>
+            </a>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 font-mono">
-          <p>
+        {/* Barra inferior discreta: Copyright, Privacidad y Admin */}
+        <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
+          <p className="font-mono text-[11px] sm:text-xs text-center sm:text-left">
             © {new Date().getFullYear()} Canon-D Games. Todos los derechos
             reservados.
           </p>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPrivacyModal(true)}
+              className="text-slate-400 hover:text-neon-yellow transition-colors cursor-pointer"
+            >
+              Aviso de Privacidad
+            </button>
+            <span className="text-white/20" aria-hidden="true">
+              •
+            </span>
+            <NavLink
+              to="/admin/login"
+              onClick={handleScrollTop}
+              className="text-zinc-500 hover:text-neon-pink transition-colors"
+            >
+              Admin
+            </NavLink>
+          </div>
         </div>
       </div>
 

@@ -197,29 +197,29 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Cabecera del Panel */}
-      <div className="p-4 sm:p-6 bg-black/40 backdrop-blur-sm border border-white/20 rounded-lg shadow-xl">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="hidden sm:block sm:w-44" aria-hidden="true" />
+      <div className="p-4 sm:p-6 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg shadow-xl">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="hidden lg:block lg:w-44 shrink-0" aria-hidden="true" />
 
-          <div className="text-center">
-            <h1 className="text-xl sm:text-3xl font-black uppercase text-white">
+          <div className="text-center md:text-left lg:text-center min-w-0">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black uppercase text-white">
               Panel de Administración
             </h1>
-            <p className="text-xs text-zinc-400 font-bold mt-1">
+            <p className="text-xs text-zinc-400 font-bold mt-1 break-words">
               Bienvenido,{" "}
               <strong className="text-neon-yellow">{user?.nickname}</strong> (
               {user?.email})
             </p>
           </div>
 
-          <div className="w-full sm:w-44 flex justify-center sm:justify-end">
+          <div className="w-full md:w-auto lg:w-44 shrink-0 flex justify-center md:justify-end">
             <button
               type="button"
               onClick={() => {
                 setBlockDate(getRecommendedBlockDate(selectedDate));
                 setIsBlockModalOpen(true);
               }}
-              className="w-full sm:w-auto py-2.5 px-4 rounded-xl font-bold text-xs uppercase bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/50 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.2)] active:scale-95"
+              className="w-full sm:w-auto py-2.5 px-4 rounded-xl font-bold text-xs uppercase bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/50 transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-[0_0_15px_rgba(245,158,11,0.2)] active:scale-95"
             >
               Bloquear Horario
             </button>

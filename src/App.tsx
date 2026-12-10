@@ -12,6 +12,8 @@ import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { BackgroundCanvas } from "./components/backgrounds";
 import { useAutoRefreshBookings } from "./hooks/useAutoRefreshBookings";
 import { Home } from "./pages/Home";
+import { Horarios } from "./pages/Horarios";
+import { MiTurno } from "./pages/MiTurno";
 import { Reservaciones } from "./pages/Reservaciones";
 import { NotFound } from "./pages/NotFound";
 import "./index.css";
@@ -51,7 +53,9 @@ export const App: React.FC = () => {
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/horarios" element={<Horarios />} />
                 <Route path="/reservaciones" element={<Reservaciones />} />
+                <Route path="/mi-turno" element={<MiTurno />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route
                   path="/admin"

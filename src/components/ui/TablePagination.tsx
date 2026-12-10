@@ -43,7 +43,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
         <div
           role="group"
           aria-label="Registros por página"
-          className="inline-flex items-center rounded-lg bg-black/60 border border-white/15 p-0.5"
+          className="inline-flex items-center rounded-lg bg-black/60 border border-white/10 p-0.5"
         >
           {pageSizeOptions.map((size) => {
             const isActive = pageSize === size;
@@ -83,7 +83,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
               disabled={currentPage === 1}
               title="Primera página"
               aria-label="Primera página"
-              className="h-8 w-8 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <ChevronsLeft className="w-4 h-4" />
             </button>
@@ -93,7 +93,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
               disabled={currentPage === 1}
               title="Página anterior"
               aria-label="Página anterior"
-              className="h-8 w-8 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -128,7 +128,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
                   className={`min-w-8 h-8 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                     isCurrent
                       ? "bg-neon-pink/20 border-neon-pink text-neon-pink shadow-[0_0_10px_rgba(255,42,119,0.3)]"
-                      : "bg-black/60 border-white/15 text-zinc-300 hover:text-white hover:border-white/30"
+                      : "bg-black/60 border-white/10 text-zinc-300 hover:text-white hover:border-white/30"
                   }`}
                 >
                   {item}
@@ -144,7 +144,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
               disabled={currentPage === totalPages}
               title="Página siguiente"
               aria-label="Página siguiente"
-              className="h-8 w-8 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -154,7 +154,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
               disabled={currentPage === totalPages}
               title="Última página"
               aria-label="Última página"
-              className="h-8 w-8 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-white/30 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <ChevronsRight className="w-4 h-4" />
             </button>

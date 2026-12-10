@@ -18,6 +18,7 @@ interface MachineAccordionCardProps {
   };
   getSlotStatus: (time: string) => SlotDetailedStatus;
   isBookingAllowed: boolean;
+  hideReserveButtons?: boolean;
   onSlotSelect: (slotTime: string) => void;
 }
 
@@ -28,6 +29,7 @@ export const MachineAccordionCard: React.FC<MachineAccordionCardProps> = ({
   stats,
   getSlotStatus,
   isBookingAllowed,
+  hideReserveButtons = false,
   onSlotSelect,
 }) => {
   const blockedCount = stats.blocked ?? 0;
@@ -71,22 +73,22 @@ export const MachineAccordionCard: React.FC<MachineAccordionCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Resumen de cupos */}
-          <div className="text-right hidden sm:block">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {/* Resumen de cupos visible también en móvil */}
+          <div className="text-right">
             <span
-              className={`text-xs font-bold ${
+              className={`text-[11px] sm:text-xs font-bold ${
                 isFullMaintenance ? "text-amber-400" : theme.headerStatsText
               } block`}
             >
               {stats.available} Libres
             </span>
             {hasMaintenance ? (
-              <span className="text-[11px] text-amber-400/90 font-semibold block">
+              <span className="text-[10px] sm:text-[11px] text-amber-400/90 font-semibold block">
                 {blockedCount} Mantenimiento
               </span>
             ) : (
-              <span className="text-[11px] text-zinc-500 block">
+              <span className="text-[10px] sm:text-[11px] text-zinc-400 sm:text-zinc-500 block">
                 {stats.occupied} Ocupados
               </span>
             )}
@@ -118,6 +120,7 @@ export const MachineAccordionCard: React.FC<MachineAccordionCardProps> = ({
                 slotStatus={getSlotStatus(slotTime)}
                 theme={theme}
                 isBookingAllowed={isBookingAllowed}
+                hideReserveButton={hideReserveButtons}
                 onReserve={() => onSlotSelect(slotTime)}
               />
             ))}

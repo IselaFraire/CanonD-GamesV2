@@ -15,7 +15,7 @@ describe('Calendar', () => {
     vi.useRealTimers()
   })
 
-  it('autocorrige selectedDate al día actual si tenía el día anterior seleccionado', () => {
+  it('autocorrige selectedDate al día actual si tenía el día anterior seleccionado y deshabilita días pasados y domingo', () => {
     useBookingStore.setState({
       selectedMachine: 'machine-1',
       selectedDate: '2026-11-10', // Ayer (martes)
@@ -24,12 +24,13 @@ describe('Calendar', () => {
     render(<Calendar />)
 
     expect(useBookingStore.getState().selectedDate).toBe('2026-11-11')
-    expect(screen.getByText('11/11/2026')).toBeInTheDocument()
 
-    const yesterdayButton = screen.getByRole('button', { name: '10' })
-    const todayButton = screen.getByRole('button', { name: '11' })
+    const yesterdayButton = screen.getByRole('button', { name: /10\/11\/2026/i })
+    const todayButton = screen.getByRole('button', { name: /11\/11\/2026/i })
+    const sundayButton = screen.getByRole('button', { name: /15\/11\/2026/i })
 
     expect(yesterdayButton).toBeDisabled()
+    expect(sundayButton).toBeDisabled()
     expect(todayButton).not.toBeDisabled()
   })
 
@@ -41,10 +42,9 @@ describe('Calendar', () => {
 
     render(<Calendar />)
 
-    const fridayButton = screen.getByRole('button', { name: '13' })
+    const fridayButton = screen.getByRole('button', { name: /13\/11\/2026/i })
     fireEvent.click(fridayButton)
 
     expect(useBookingStore.getState().selectedDate).toBe('2026-11-13')
-    expect(screen.getByText('13/11/2026')).toBeInTheDocument()
   })
 })

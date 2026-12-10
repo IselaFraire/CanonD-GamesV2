@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo } from "react";
+import { Check } from "lucide-react";
 import { useBookingStore } from "../../store/bookingStore";
+import { useCurrentTime } from "../../hooks/useCurrentTime";
 import {
   formatDateDMY,
   formatDateToISO,
@@ -8,181 +10,148 @@ import {
   isDateWithinAllowedBookingWeek,
 } from "../../utils/dateUtils";
 
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+interface WeekDayItem {
+  dateISO: string;
+  dateDMY: string;
+  dayName: string;
+  relativeTag: string;
+  isDisabled: boolean;
+  statusNote: string;
+}
+
+const DAY_NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export const Calendar: React.FC = () => {
+  const now = useCurrentTime();
   const { selectedMachine, selectedDate, setSelectedDate } = useBookingStore();
 
-  const isMachine1 = selectedMachine === "machine-1";
-  const selectedDayClasses = isMachine1
-    ? "bg-[#ff2a75]/20 border border-[#ff2a75] text-[#ff2a75] font-bold shadow-[0_0_12px_rgba(255,42,119,0.35)] scale-105"
-    : "bg-[#00e5ff]/20 border border-[#00e5ff] text-[#00e5ff] font-bold shadow-[0_0_12px_rgba(0,229,255,0.35)] scale-105";
-
-  // Fecha base para la navegación del mes visualizado
-  const [viewDate, setViewDate] = useState(() => {
-    const initialDate =
-      selectedDate && isDateWithinAllowedBookingWeek(selectedDate)
-        ? selectedDate
-        : getDefaultBookingDate();
-    const [y, m, d] = initialDate.split("-").map(Number);
-    return new Date(y, m - 1, d || 1);
-  });
-
-  // Si el día cambió mientras la pestaña estaba abierta o quedó una fecha vencida, actualizar al día hábil actual
   useEffect(() => {
-    if (!selectedDate || !isDateWithinAllowedBookingWeek(selectedDate)) {
-      const fallbackDate = getDefaultBookingDate();
-      if (selectedDate !== fallbackDate) {
-        setSelectedDate(fallbackDate);
-        const [fy, fm, fd] = fallbackDate.split("-").map(Number);
-        setViewDate(new Date(fy, fm - 1, fd || 1));
+    if (!selectedDate || !isDateWithinAllowedBookingWeek(selectedDate, now)) {
+      const fallback = getDefaultBookingDate(now);
+      if (selectedDate !== fallback) {
+        setSelectedDate(fallback);
       }
     }
-  }, [selectedDate, setSelectedDate]);
+  }, [selectedDate, setSelectedDate, now]);
 
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth(); // 0-indexed
+  const weekDays = useMemo<WeekDayItem[]>(() => {
+    const { startOfWeek, endOfWeek } = getCurrentWeekRange(now);
+    const today = new Date(now);
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
 
-  // Primer día del mes y total de días
-  const firstDayOfMonth = new Date(year, month, 1);
-  const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayISO = formatDateToISO(today);
+    const tomorrowISO = formatDateToISO(tomorrow);
 
-  // Ajuste para que la semana empiece en Lunes (0: Lun, ..., 6: Dom)
-  const startDayOffset = (firstDayOfMonth.getDay() + 6) % 7;
+    const items: WeekDayItem[] = [];
+    const cursor = new Date(startOfWeek);
 
-  // Hoy a las 00:00:00 para deshabilitar fechas pasadas
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+    while (cursor <= endOfWeek) {
+      const dateISO = formatDateToISO(cursor);
+      const isSunday = cursor.getDay() === 0;
+      const isPast = cursor < today;
+      const isAllowed = isDateWithinAllowedBookingWeek(cursor, now);
 
-  // Rango de la semana actual permitida (Lunes a Domingo)
-  const { startOfWeek, endOfWeek } = getCurrentWeekRange();
-  const weekRangeLabel = `${formatDateDMY(formatDateToISO(startOfWeek))} al ${formatDateDMY(formatDateToISO(endOfWeek))}`;
+      const relativeTag = isSunday
+        ? "Cerrado"
+        : dateISO === todayISO
+          ? "Hoy"
+          : dateISO === tomorrowISO
+            ? "Mañana"
+            : "Esta sem.";
 
-  const handlePrevMonth = () => {
-    setViewDate(new Date(year, month - 1, 1));
-  };
+      const statusNote = isSunday
+        ? "Sin servicio"
+        : isPast
+          ? "Finalizado"
+          : "Abierto";
 
-  const handleNextMonth = () => {
-    setViewDate(new Date(year, month + 1, 1));
-  };
+      items.push({
+        dateISO,
+        dateDMY: formatDateDMY(dateISO),
+        dayName: DAY_NAMES[cursor.getDay()],
+        relativeTag,
+        isDisabled: !isAllowed,
+        statusNote,
+      });
 
-  const formatToISO = (day: number) => {
-    const mm = String(month + 1).padStart(2, "0");
-    const dd = String(day).padStart(2, "0");
-    return `${year}-${mm}-${dd}`;
-  };
+      cursor.setDate(cursor.getDate() + 1);
+    }
 
-  const monthName = viewDate.toLocaleDateString("es-MX", {
-    month: "long",
-    year: "numeric",
-  });
+    return items;
+  }, [now]);
+
+  const isM1 = selectedMachine === "machine-1";
+  const isValidSelection =
+    Boolean(selectedDate) && isDateWithinAllowedBookingWeek(selectedDate, now);
+  const selectedClasses = isM1
+    ? "border-neon-pink bg-neon-pink/15 text-white shadow-[0_0_16px_rgba(255,42,119,0.3)]"
+    : "border-neon-cyan bg-neon-cyan/15 text-white shadow-[0_0_16px_rgba(0,229,255,0.3)]";
 
   return (
-    <div className="w-full p-4 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 shadow-2xl flex flex-col gap-1">
-      {/* Encabezado: Mes, Año y Controles */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
-        <span className="text-sm text-white font-bold capitalize">
-          {monthName}
+    <section
+      id="booking-step-3"
+      className="p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border border-white/10 scroll-mt-24"
+    >
+      <div className="flex items-center gap-2.5 mb-1">
+        <span
+          className={`w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+            isValidSelection
+              ? "bg-neon-green/20 border-neon-green text-neon-green"
+              : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
+          }`}
+        >
+          {isValidSelection ? <Check className="w-3.5 h-3.5" /> : "3"}
         </span>
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            onClick={handlePrevMonth}
-            className="w-7 h-7 flex items-center justify-center text-xs rounded border border-white/10 bg-white/5 hover:border-[#ffe600] hover:text-[#ffe600] text-white transition-colors"
-            title="Mes anterior"
-          >
-            &lt;
-          </button>
-          <button
-            type="button"
-            onClick={handleNextMonth}
-            className="w-7 h-7 flex items-center justify-center text-xs rounded border border-white/10 bg-white/5 hover:border-[#ffe600] hover:text-[#ffe600] text-white transition-colors"
-            title="Mes siguiente"
-          >
-            &gt;
-          </button>
-        </div>
+        <h2 className="text-base font-extrabold text-white">
+          3. ¿Qué día vienes?
+        </h2>
       </div>
 
-      {/* Días de la semana (Lunes a Domingo) */}
-      <div className="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-white uppercase">
-        {WEEKDAYS.map((wd, i) => (
-          <div
-            key={wd}
-            className={i === 6 ? "text-red-400/70 font-semibold" : ""}
-          >
-            {wd}
-          </div>
-        ))}
-      </div>
-
-      {/* Cuadrícula de los días del mes */}
-      <div className="grid grid-cols-7">
-        {/* Espacios vacíos antes del día 1 */}
-        {Array.from({ length: startDayOffset }).map((_, idx) => (
-          <div key={`empty-${idx}`} className="h-9 w-full" />
-        ))}
-
-        {/* Celdas de cada día */}
-        {Array.from({ length: totalDaysInMonth }).map((_, idx) => {
-          const dayNumber = idx + 1;
-          const cellDate = new Date(year, month, dayNumber);
-          cellDate.setHours(0, 0, 0, 0);
-
-          const isSunday = cellDate.getDay() === 0;
-          const isAllowedWeek = isDateWithinAllowedBookingWeek(cellDate);
-          const isDisabled = !isAllowedWeek;
-
-          const dateStr = formatToISO(dayNumber);
-          const isSelected = selectedDate === dateStr;
-
-          // Tooltip descriptivo del motivo si está deshabilitado
-          const disabledReason = isSunday
-            ? "Domingos cerrados/inactivos"
-            : cellDate < today
-              ? "Fecha pasada"
-              : "Solo se permite reservar en la semana en curso";
-
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        {weekDays.map((day) => {
+          const isSelected = selectedDate === day.dateISO && !day.isDisabled;
           return (
             <button
-              key={dayNumber}
+              key={day.dateISO}
               type="button"
-              disabled={isDisabled}
-              onClick={() => setSelectedDate(dateStr)}
-              title={isDisabled ? disabledReason : undefined}
-              className={`h-9 w-full rounded font-bold text-xs flex items-center justify-center transition-all ${
-                isSelected && !isDisabled
-                  ? selectedDayClasses
-                  : isDisabled
-                    ? "opacity-20 cursor-not-allowed text-zinc-100 line-through"
-                    : "text-white border border-white/5 hover:border-white/30 hover:bg-white/5"
+              disabled={day.isDisabled}
+              onClick={() => setSelectedDate(day.dateISO)}
+              className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
+                isSelected
+                  ? selectedClasses
+                  : day.isDisabled
+                    ? "border-dashed border-white/10 bg-black/30 opacity-40 cursor-not-allowed"
+                    : "border-white/15 bg-black/50 text-white hover:border-white/35 cursor-pointer"
               }`}
             >
-              {dayNumber}
+              <span
+                className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                  day.relativeTag === "Cerrado"
+                    ? "text-rose-400"
+                    : "text-neon-yellow"
+                }`}
+              >
+                {day.relativeTag}
+              </span>
+              <strong className="text-sm font-black mt-0.5">
+                {day.dayName}
+              </strong>
+              <span className="text-[11px] text-slate-300 mt-0.5">
+                {day.dateDMY}
+              </span>
+              <span
+                className={`text-[10px] font-bold mt-0.5 ${
+                  day.isDisabled ? "text-zinc-400" : "text-emerald-300"
+                }`}
+              >
+                {day.statusNote}
+              </span>
             </button>
           );
         })}
       </div>
-
-      {/* Pie explicativo con regla de negocio de reserva semanal */}
-      <div className="flex flex-col gap-1 border-t border-white/5 pt-2 text-[10px] font-bold">
-        <div className="flex items-center justify-between text-zinc-400">
-          <span className="text-[#ffe600] flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ffe600] animate-pulse"></span>
-            Semana activa: {weekRangeLabel}
-          </span>
-          <span>
-            Fecha:{" "}
-            <strong className="text-zinc-200">
-              {selectedDate ? formatDateDMY(selectedDate) : "Sin elegir"}
-            </strong>
-          </span>
-        </div>
-        <div className="flex items-center justify-between text-zinc-500 text-[9.5px]">
-          <span>* Reservas habilitadas únicamente para la semana en curso</span>
-          <span className="text-red-400/80">* Domingos inactivos</span>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 };

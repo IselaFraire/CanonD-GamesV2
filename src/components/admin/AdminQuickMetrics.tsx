@@ -14,8 +14,8 @@ export const AdminQuickMetrics: React.FC<AdminQuickMetricsProps> = ({
   m2Count,
 }) => {
   return (
-    <div className="w-full p-4 bg-black/40 backdrop-blur-sm border border-white/20 rounded-lg shadow-xl">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div className="w-full p-4 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg shadow-xl">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Totales */}
         <div className="flex flex-col items-center justify-center p-3.5 text-center rounded-lg bg-black/60 border border-white/10">
           <span className="text-2xl sm:text-3xl font-black text-white">

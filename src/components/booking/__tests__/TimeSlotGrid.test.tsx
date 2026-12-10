@@ -16,6 +16,8 @@ describe('TimeSlotGrid', () => {
       selectedSlots: [],
       bookings: [],
       blockedSlots: [],
+      isInitialized: true,
+      isLoading: false,
     })
   })
 
@@ -34,7 +36,7 @@ describe('TimeSlotGrid', () => {
     expect(useBookingStore.getState().selectedSlots).toEqual(['14:30', '15:00'])
   })
 
-  it('impide seleccionar un rango colisionado y muestra solo "Mantenimiento" sin variable de motivo', () => {
+  it('impide seleccionar un rango colisionado, muestra aviso de duración y oculta el motivo interno de mantenimiento', () => {
     useBookingStore.setState({
       blockedSlots: [
         {
@@ -55,11 +57,7 @@ describe('TimeSlotGrid', () => {
     expect(
       screen.queryByText(/mantenimiento de sensores/i),
     ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText(/mantenimiento \/ bloqueado/i),
-    ).not.toBeInTheDocument()
-    // Aparece tanto en la celda bloqueada como en la leyenda inferior
-    expect(screen.getAllByText('Mantenimiento')).toHaveLength(2)
+    expect(screen.getAllByText('Mantenimiento')).toHaveLength(1)
 
     // Intentar seleccionar 14:30 con duración de 60 min (requiere 14:30 y 15:00, pero 15:00 está en mantenimiento)
     const slot1430 = screen.getByRole('button', {
@@ -68,15 +66,18 @@ describe('TimeSlotGrid', () => {
     fireEvent.click(slot1430)
 
     expect(useBookingStore.getState().selectedSlots).toEqual([])
+    expect(
+      screen.getByText(/no alcanzan 1h seguidas porque el turno de las 3:00 PM no está libre/i),
+    ).toBeInTheDocument()
   })
 
-  it('muestra aviso de horarios inhabilitados en domingos', () => {
+  it('inhabilita la interacción de la cuadrícula en domingos', () => {
     useBookingStore.setState({
       selectedDate: '2026-11-15', // Domingo de esa semana
     })
 
-    render(<TimeSlotGrid />)
-    expect(screen.getByText(/horarios inhabilitados/i)).toBeInTheDocument()
+    const { container } = render(<TimeSlotGrid />)
+    expect(container.querySelector('.pointer-events-none')).toBeInTheDocument()
   })
 
   it('marca todos los bloques como Finalizado después de las 10:00 PM del día actual', () => {
@@ -90,14 +91,14 @@ describe('TimeSlotGrid', () => {
     render(<TimeSlotGrid />)
 
     expect(
-      screen.getByText(/horario de reservaciones por hoy ha finalizado/i),
+      screen.getByText(/el horario de hoy ya concluyó/i),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: /9:30 PM - 10:00 PM/i }),
     ).not.toBeInTheDocument()
   })
 
-  it('muestra únicamente el texto "Ocupado" en horarios reservados y en la leyenda sin nombres de jugadores', () => {
+  it('muestra únicamente el texto "Ocupado" en horarios reservados sin nombres de jugadores', () => {
     useBookingStore.setState({
       bookings: [
         {
@@ -121,7 +122,6 @@ describe('TimeSlotGrid', () => {
 
     expect(screen.queryByText(/JugadorUno/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/JugadorDos/i)).not.toBeInTheDocument()
-    // 2 bloques ocupados + 1 etiqueta en la leyenda = 3 coincidencias exactas de "Ocupado"
-    expect(screen.getAllByText('Ocupado')).toHaveLength(3)
+    expect(screen.getAllByText('Ocupado')).toHaveLength(2)
   })
 })

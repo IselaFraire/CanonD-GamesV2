@@ -169,7 +169,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
   );
 
   return (
-    <div className="relative z-30 bg-black/40 backdrop-blur-sm border border-white/20 rounded-lg space-y-4 text-xs shadow-xl">
+    <div className="relative z-30 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg space-y-4 text-xs shadow-xl">
       {/* Cabecera y Controles de Filtros */}
       <div className="p-4 sm:p-5 pb-0 space-y-3">
         <div className="flex flex-row justify-end gap-2">
@@ -179,7 +179,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {/* Filtro por Máquina */}
           <div>
             <CustomSelect<"all" | MachineId>
@@ -223,7 +223,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
           </div>
 
           {/* Buscador de Jugador */}
-          <div>
+          <div className="sm:col-span-2 lg:col-span-1">
             <label className="block text-white font-bold mb-1">
               Buscar Jugador
             </label>
@@ -237,7 +237,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
                   pagination.resetPage();
                   onSearchTermChange(e.target.value);
                 }}
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/20 text-zinc-200 outline-none hover:border-white/30 focus:border-neon-pink transition-colors"
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-200 outline-none hover:border-white/25 focus:border-neon-pink transition-colors"
               />
             </div>
           </div>
