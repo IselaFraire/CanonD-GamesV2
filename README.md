@@ -118,17 +118,16 @@ Toda interacción de red está desacoplada detrás de `IAuthService`, `IBookingS
 
 El proyecto incluye despliegue continuo mediante **GitHub Actions** (`.github/workflows/deploy.yml`), detección automática de la subruta del repositorio (`VITE_BASE_PATH`) y redirección SPA (`public/404.html`) para soportar recargas directas en `/horarios`, `/reservaciones`, `/mi-turno` o `/admin`.
 
-1. En tu repositorio de GitHub, ve a **Settings → Pages** y en **Build and deployment → Source** selecciona **GitHub Actions**.
-2. Si aún no has inicializado Git en la carpeta local, súbelo a la rama `main`:
+1. En el repositorio de GitHub, ve a **Settings → Pages** y en **Build and deployment → Source** selecciona **GitHub Actions**.
+2. Sube los cambios a la rama `main`:
    ```powershell
-   git init
-   git branch -M main
    git add .
    git commit -m "chore: preparar proyecto para GitHub Pages"
-   git remote add origin https://github.com/<TU_USUARIO>/<TU_REPOSITORIO>.git
-   git push -u origin main
+   git push origin main
    ```
-3. Al hacer `push` a `main`, el workflow compilará y publicará automáticamente el sitio en `https://<TU_USUARIO>.github.io/<TU_REPOSITORIO>/`.
+3. Al hacer `push` a `main`, el workflow ejecuta ESLint y Vitest, compila en modo `mock` y publica el sitio en `https://iselafraire.github.io/CanonD-GamesV2/`.
+
+> **Nota:** Por defecto el workflow compila en modo `mock` (las reservas se guardan en el `localStorage` de cada navegador y no descarga el SDK de Firebase). Si más adelante deseas conectar Firebase en GitHub Pages, basta con definir `VITE_DATA_PROVIDER=firebase` y las variables `VITE_FIREBASE_*` (con `VITE_FIREBASE_API_KEY` en *Secrets*) dentro de **Settings → Secrets and variables → Actions**.
 
 ---
 

@@ -28,23 +28,23 @@ export const DurationSelector: React.FC<DurationSelectorProps> = ({
   return (
     <section
       id="booking-step-2"
-      className={`p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border transition-all scroll-mt-24 ${
+      className={`p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border shadow-xl transition-all scroll-mt-24 ${
         isHighlighted
           ? "border-neon-yellow shadow-[0_0_22px_rgba(255,230,0,0.3)]"
-          : "border-white/10"
+          : "border-surface-border"
       }`}
     >
-      <div className="flex items-center gap-2.5 mb-1">
+      <div className="flex items-center gap-2.5 mb-2.5">
         <span
-          className={`w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+          className={`w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
             hasDuration
               ? "bg-neon-green/20 border-neon-green text-neon-green"
               : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
           }`}
         >
-          {hasDuration ? <Check className="w-3.5 h-3.5" /> : "2"}
+          {hasDuration ? <Check className="w-4 h-4" /> : "2"}
         </span>
-        <h2 className="text-base font-extrabold text-white">
+        <h2 className="text-lg sm:text-xl font-black text-white">
           2. ¿Cuánto tiempo quieres jugar?
         </h2>
       </div>
@@ -60,13 +60,13 @@ export const DurationSelector: React.FC<DurationSelectorProps> = ({
               className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                 isSelected
                   ? activeClasses
-                  : "border-white/15 bg-black/50 text-zinc-200 hover:border-white/35"
+                  : "border-white/15 bg-surface-elevated/60 text-zinc-200 hover:border-white/35"
               }`}
             >
               <strong className="text-sm sm:text-base font-extrabold block">
                 {opt.label}
               </strong>
-              <span className="text-[11px] text-slate-300 block mt-0.5">
+              <span className="text-[11px] text-zinc-300 block mt-0.5">
                 {opt.helper}
               </span>
             </button>

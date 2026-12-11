@@ -18,7 +18,13 @@ export interface DayOption {
 }
 
 export interface SlotDetailedStatus {
-  status: "available" | "occupied" | "versus" | "blocked" | "expired";
+  status:
+    | "available"
+    | "occupied"
+    | "versus"
+    | "blocked"
+    | "expired"
+    | "too_soon";
   booking: BookingSlot | null;
   blocked: BlockedSlot | null;
   nickname?: string;
@@ -48,8 +54,9 @@ export const MACHINES_CONFIG: Record<MachineId, MachineThemeConfig> = {
     title: "Phoenix 2 (Máquina 1)",
     shortLabel: "M1",
     cardOpenBorder:
-      "bg-black/60 border-neon-pink/40 shadow-[0_0_20px_rgba(255,42,119,0.15)]",
-    cardClosedHover: "bg-black/40 border-white/10 hover:border-neon-pink/30",
+      "bg-surface-card/90 border-neon-pink/45 shadow-[0_0_22px_rgba(255,42,119,0.16)]",
+    cardClosedHover:
+      "bg-surface-card/75 border-surface-border hover:border-neon-pink/35",
     headerPingBg: "bg-neon-pink",
     headerStatsText: "text-neon-pink",
     headerChevronActive: "rotate-180 text-neon-pink border-neon-pink/40",
@@ -57,7 +64,7 @@ export const MACHINES_CONFIG: Record<MachineId, MachineThemeConfig> = {
     slotAvailableBg:
       "bg-neon-pink/5 border-neon-pink/30 hover:border-neon-pink hover:bg-neon-pink/10 shadow-[0_0_10px_rgba(255,42,119,0.1)]",
     reserveButtonClass:
-      "bg-neon-pink text-white hover:bg-neon-pink/90 text-xs font-bold uppercase transition-all shadow-[0_0_10px_rgba(255,42,119,0.35)]",
+      "bg-neon-pink-cta text-white hover:bg-neon-pink text-xs font-bold uppercase transition-all shadow-[0_0_12px_rgba(255,42,119,0.4)]",
     badgeAvailableClass:
       "bg-neon-pink/20 border-neon-pink text-neon-pink shadow-[0_0_8px_rgba(255,42,119,0.4)]",
   },
@@ -66,8 +73,9 @@ export const MACHINES_CONFIG: Record<MachineId, MachineThemeConfig> = {
     title: "Phoenix 2 (Máquina 2)",
     shortLabel: "M2",
     cardOpenBorder:
-      "bg-black/60 border-neon-cyan/40 shadow-[0_0_20px_rgba(0,229,255,0.15)]",
-    cardClosedHover: "bg-black/40 border-white/10 hover:border-neon-cyan/30",
+      "bg-surface-card/90 border-neon-cyan/45 shadow-[0_0_22px_rgba(0,229,255,0.16)]",
+    cardClosedHover:
+      "bg-surface-card/75 border-surface-border hover:border-neon-cyan/35",
     headerPingBg: "bg-neon-cyan",
     headerStatsText: "text-neon-cyan",
     headerChevronActive: "rotate-180 text-neon-cyan border-neon-cyan/40",

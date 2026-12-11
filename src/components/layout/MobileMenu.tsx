@@ -1,108 +1,119 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
-import { LogOut, Shield } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
+import { CalendarPlus, Clock, Home, Search, Shield } from "lucide-react";
+import { useAuthStore } from "../../store/authStore";
 
-export interface MobileMenuProps {
-  isAuthenticated: boolean;
-  isAdmin: boolean;
-  onClose: () => void;
-  onLogout: () => void;
+interface BottomNavItem {
+  to: string;
+  label: string;
+  end?: boolean;
+  matchPrefix?: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  activeTextClass: string;
+  activeBarClass: string;
 }
 
-export const MobileMenu: React.FC<MobileMenuProps> = ({
-  isAuthenticated,
-  isAdmin,
-  onClose,
-  onLogout,
-}) => {
+/**
+ * Barra de navegación inferior fija para vistas móvil y tablet (< lg / 1024px).
+ */
+export const MobileMenu: React.FC = () => {
+  const location = useLocation();
+  const { isAuthenticated, isAdmin } = useAuthStore();
+
+  const items: BottomNavItem[] = [
+    {
+      to: "/",
+      label: "Inicio",
+      end: true,
+      Icon: Home,
+      activeTextClass: "text-neon-cyan",
+      activeBarClass: "bg-neon-cyan shadow-[0_0_10px_var(--color-neon-cyan)]",
+    },
+    {
+      to: "/horarios",
+      label: "Horarios",
+      Icon: Clock,
+      activeTextClass: "text-neon-cyan",
+      activeBarClass: "bg-neon-cyan shadow-[0_0_10px_var(--color-neon-cyan)]",
+    },
+    {
+      to: "/reservaciones",
+      label: "Reservar",
+      Icon: CalendarPlus,
+      activeTextClass: "text-neon-pink",
+      activeBarClass: "bg-neon-pink shadow-[0_0_10px_var(--color-neon-pink)]",
+    },
+    {
+      to: "/mi-turno",
+      label: "Mi Turno",
+      Icon: Search,
+      activeTextClass: "text-neon-yellow",
+      activeBarClass: "bg-neon-yellow shadow-[0_0_10px_var(--color-neon-yellow)]",
+    },
+    {
+      to: isAuthenticated && isAdmin ? "/admin" : "/admin/login",
+      label: "Admin",
+      matchPrefix: "/admin",
+      Icon: Shield,
+      activeTextClass: "text-amber-400",
+      activeBarClass: "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.75)]",
+    },
+  ];
+
   return (
-    <div className="md:hidden border-b border-white/10 bg-black/95 backdrop-blur-xl px-4 py-5 space-y-4 animate-fade-in shadow-2xl">
-      <nav className="flex flex-col space-y-2">
-        {isAuthenticated && isAdmin && (
-          <NavLink
-            to="/admin"
-            onClick={onClose}
-            className={({ isActive }) =>
-              `px-3.5 py-2.5 rounded-lg text-sm uppercase font-bold transition-all duration-200 flex items-center gap-2 ${
-                isActive
-                  ? "bg-neon-yellow/15 text-neon-yellow border border-neon-yellow/40 shadow-[0_0_12px_rgba(255,230,0,0.3)]"
-                  : "text-neon-yellow/90 hover:bg-neon-yellow/10 hover:text-neon-yellow"
-              }`
-            }
-          >
-            <Shield className="w-4 h-4 shrink-0" />
-            <span>Panel de administración</span>
-          </NavLink>
+    <nav
+      aria-label="Navegación principal móvil y tablet"
+      className="fixed bottom-0 inset-x-0 z-50 lg:hidden bg-surface-elevated/95 backdrop-blur-xl border-t border-surface-border shadow-[0_-8px_30px_rgba(0,0,0,0.8)] pb-[env(safe-area-inset-bottom)] transition-colors duration-300"
+    >
+      <div className="max-w-2xl mx-auto grid grid-cols-5 h-16 px-1 sm:px-3">
+        {items.map(
+          ({
+            to,
+            label,
+            end,
+            matchPrefix,
+            Icon,
+            activeTextClass,
+            activeBarClass,
+          }) => (
+            <NavLink
+              key={label}
+              to={to}
+              end={end}
+              className={({ isActive }) => {
+                const active = matchPrefix
+                  ? location.pathname.startsWith(matchPrefix)
+                  : isActive;
+                return `relative flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-extrabold transition-all select-none active:scale-95 ${
+                  active ? activeTextClass : "text-zinc-400 hover:text-zinc-100"
+                }`;
+              }}
+            >
+              {({ isActive }) => {
+                const active = matchPrefix
+                  ? location.pathname.startsWith(matchPrefix)
+                  : isActive;
+                return (
+                  <>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-0 left-1/2 -translate-x-1/2 w-7 sm:w-10 h-0.5 rounded-b-full ${activeBarClass}`}
+                      />
+                    )}
+                    <Icon
+                      className={`w-5 h-5 shrink-0 transition-transform ${
+                        active ? "scale-110" : ""
+                      }`}
+                    />
+                    <span className="leading-none tracking-tight">{label}</span>
+                  </>
+                );
+              }}
+            </NavLink>
+          ),
         )}
-
-        <NavLink
-          to="/"
-          end
-          onClick={onClose}
-          className={({ isActive }) =>
-            `px-3.5 py-2.5 rounded-lg text-sm uppercase font-bold transition-all duration-200 flex items-center justify-between ${
-              isActive
-                ? "bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/40 shadow-[0_0_12px_rgba(0,229,255,0.3)]"
-                : "text-slate-300 hover:bg-white/5 hover:text-white"
-            }`
-          }
-        >
-          <span>Inicio</span>
-        </NavLink>
-
-        <NavLink
-          to="/horarios"
-          onClick={onClose}
-          className={({ isActive }) =>
-            `px-3.5 py-2.5 rounded-lg text-sm uppercase font-bold transition-all duration-200 flex items-center justify-between ${
-              isActive
-                ? "bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/40 shadow-[0_0_12px_rgba(0,229,255,0.3)]"
-                : "text-slate-300 hover:bg-white/5 hover:text-white"
-            }`
-          }
-        >
-          <span>Horarios</span>
-        </NavLink>
-
-        <NavLink
-          to="/reservaciones"
-          onClick={onClose}
-          className={({ isActive }) =>
-            `px-3.5 py-2.5 rounded-lg text-sm uppercase font-bold transition-all duration-200 flex items-center justify-between ${
-              isActive
-                ? "bg-neon-pink/15 text-neon-pink border border-neon-pink/40 shadow-[0_0_12px_rgba(255,42,119,0.3)]"
-                : "text-slate-300 hover:bg-white/5 hover:text-white"
-            }`
-          }
-        >
-          <span>Reservar</span>
-        </NavLink>
-
-        <NavLink
-          to="/mi-turno"
-          onClick={onClose}
-          className={({ isActive }) =>
-            `px-3.5 py-2.5 rounded-lg text-sm uppercase font-bold transition-all duration-200 flex items-center justify-between ${
-              isActive
-                ? "bg-transparent text-white border border-neon-yellow shadow-[0_0_12px_rgba(255,230,0,0.3)]"
-                : "text-slate-300 hover:bg-white/5 hover:text-white"
-            }`
-          }
-        >
-          <span>Mi Turno</span>
-        </NavLink>
-
-        {isAuthenticated && isAdmin && (
-          <button
-            type="button"
-            onClick={onLogout}
-            className="w-full px-3.5 py-2.5 rounded-lg text-sm uppercase font-bold text-red-400 hover:text-white hover:bg-red-950/40 hover:border-red-500/50 transition-all duration-200 flex items-center gap-2 cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span>Cerrar sesión</span>
-          </button>
-        )}
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 };

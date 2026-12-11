@@ -12,6 +12,10 @@ export const ScheduleLegend: React.FC = () => {
         <span>Reservado</span>
       </div>
       <div className="flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+        <span className="text-amber-200/90">Mín. 4h antes</span>
+      </div>
+      <div className="flex items-center gap-1.5">
         <span className="w-2.5 h-2.5 rounded-full bg-zinc-800 border border-white/20" />
         <span className="text-zinc-400">Finalizado</span>
       </div>

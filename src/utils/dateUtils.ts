@@ -345,3 +345,35 @@ export function isTimeSlotPast(
 
   return currentMinutes >= slotEndMinutes;
 }
+
+/**
+ * Determina si un bloque horario se encuentra dentro del colchón mínimo de anticipación
+ * requerido para poder reservar (por defecto 4 horas = 240 minutos respecto a la hora actual).
+ * Retorna true si el inicio del bloque es menor a (hora de referencia truncada al minuto + advanceMinutes).
+ * @param dateISO Fecha del bloque en formato YYYY-MM-DD
+ * @param slotStartTime Hora de inicio del bloque (ej. "14:30" o "2:30 PM")
+ * @param advanceMinutes Minutos mínimos de anticipación requeridos (por defecto 240 = 4 horas)
+ * @param referenceDate Fecha y hora actual de referencia (por defecto new Date())
+ */
+export function isTimeSlotWithinAdvanceBuffer(
+  dateISO: string | null | undefined,
+  slotStartTime: string,
+  advanceMinutes: number = 240,
+  referenceDate: Date = new Date(),
+): boolean {
+  if (!dateISO) return true;
+
+  const [y, m, d] = dateISO.split("-").map(Number);
+  if (!y || !m || !d) return true;
+
+  const time24 = formatTime24(slotStartTime);
+  const [sh, sm] = time24.split(":").map(Number);
+  if (isNaN(sh) || isNaN(sm)) return false;
+
+  const slotStart = new Date(y, m - 1, d, sh, sm, 0, 0);
+  const refAtMinute = new Date(referenceDate);
+  refAtMinute.setSeconds(0, 0);
+
+  const minAllowedTimestamp = refAtMinute.getTime() + advanceMinutes * 60_000;
+  return slotStart.getTime() < minAllowedTimestamp;
+}

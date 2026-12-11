@@ -8,17 +8,36 @@ const normalizedBase =
     ? `${rawBasePath.startsWith("/") ? "" : "/"}${rawBasePath}${rawBasePath.endsWith("/") ? "" : "/"}`
     : "/";
 
+// URL pública absoluta para metadatos Open Graph / Twitter Card (requieren URL con https://)
+const rawSiteUrl = process.env.VITE_SITE_URL?.trim();
+const defaultSiteOrigin = "https://iselafraire.github.io";
+const normalizedSiteUrl = rawSiteUrl
+  ? `${rawSiteUrl.replace(/\/+$/, "")}/`
+  : `${defaultSiteOrigin}${normalizedBase}`;
+
 // https://vite.dev/config/
 export default defineConfig({
   base: normalizedBase,
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "html-site-url",
+      transformIndexHtml(html) {
+        return html.replaceAll("__SITE_URL__", normalizedSiteUrl);
+      },
+    },
+  ],
   build: {
     rolldownOptions: {
       output: {
         codeSplitting: {
           groups: [
             {
-              name: "vendor-firebase",
+              name: "vendor-firebase-firestore",
+              test: /node_modules[\\/]@?firebase[\\/]firestore/,
+            },
+            {
+              name: "vendor-firebase-core",
               test: /node_modules[\\/]@?firebase/,
             },
             {

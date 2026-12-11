@@ -29,6 +29,7 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
 
   const isAvailable = slotStatus.status === "available";
   const isExpired = slotStatus.status === "expired";
+  const isTooSoon = slotStatus.status === "too_soon";
   const isOnlineMatch = slotStatus.isOnlineMatch;
   const isBlocked = slotStatus.status === "blocked";
   const canReserve = isAvailable && isBookingAllowed;
@@ -38,13 +39,15 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
       className={`p-2.5 sm:p-3 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 transition-all ${
         canReserve
           ? theme.slotAvailableBg
-          : isExpired || isAvailable
-            ? "bg-zinc-950/40 border-white/5 text-zinc-500 opacity-55"
-            : isOnlineMatch
-              ? "bg-neon-yellow/5 border-dashed border-neon-yellow/60 hover:border-neon-yellow/80 shadow-[0_0_12px_rgba(255,230,0,0.15)]"
-              : isBlocked
-                ? "bg-red-950/20 border-red-900/30 text-zinc-500"
-                : "bg-zinc-900/60 border-zinc-700/60 text-zinc-400 hover:border-zinc-500"
+          : isTooSoon
+            ? "bg-amber-950/15 border-amber-500/20 text-zinc-400 opacity-75"
+            : isExpired || isAvailable
+              ? "bg-zinc-950/40 border-white/5 text-zinc-500 opacity-55"
+              : isOnlineMatch
+                ? "bg-neon-yellow/5 border-dashed border-neon-yellow/60 hover:border-neon-yellow/80 shadow-[0_0_12px_rgba(255,230,0,0.15)]"
+                : isBlocked
+                  ? "bg-red-950/20 border-red-900/30 text-zinc-500"
+                  : "bg-zinc-900/60 border-zinc-700/60 text-zinc-400 hover:border-zinc-500"
       }`}
     >
       {/* Lado Izquierdo: Horario y Estado principal */}
@@ -52,7 +55,7 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
         <div className="shrink-0">
           <span
             className={`text-xs sm:text-sm font-bold block ${
-              isExpired || (isAvailable && !isBookingAllowed)
+              isExpired || isTooSoon || (isAvailable && !isBookingAllowed)
                 ? "text-zinc-400"
                 : "text-white"
             }`}
@@ -74,8 +77,14 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
           )}
 
           {canReserve && hideReserveButton && (
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-300 font-bold">
+            <span className="inline-flex items-center gap-1 text-xs text-status-available font-bold">
               Disponible
+            </span>
+          )}
+
+          {isTooSoon && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-amber-300/80 font-medium">
+              Requiere 4h de anticipación
             </span>
           )}
 
@@ -99,22 +108,26 @@ export const ScheduleSlotRow: React.FC<ScheduleSlotRowProps> = ({
           title={`${theme.title}: ${
             canReserve
               ? "Disponible"
-              : isExpired || isAvailable
-                ? "Finalizado"
-                : isBlocked
-                  ? "Mantenimiento"
-                  : `${slotStatus.sessionType || "Reservado"} - ${slotStatus.nickname}`
+              : isTooSoon
+                ? "Requiere 4h de anticipación"
+                : isExpired || isAvailable
+                  ? "Finalizado"
+                  : isBlocked
+                    ? "Mantenimiento"
+                    : `${slotStatus.sessionType || "Reservado"} - ${slotStatus.nickname}`
           }`}
           className={`inline-flex flex-wrap items-center gap-y-1 max-w-full px-2.5 py-1 rounded border transition-all ${
             canReserve
               ? theme.badgeAvailableClass
-              : isExpired || isAvailable
-                ? "bg-zinc-900/60 border-zinc-800 text-zinc-500"
-                : isOnlineMatch
-                  ? "bg-neon-yellow/20 border-neon-yellow text-neon-yellow shadow-[0_0_8px_rgba(255,230,0,0.3)]"
-                  : isBlocked
-                    ? "bg-red-950/40 border-red-900/60 text-red-400"
-                    : "bg-zinc-800/80 border-zinc-700 text-zinc-400"
+              : isTooSoon
+                ? "bg-amber-950/30 border-amber-500/30 text-amber-300/80"
+                : isExpired || isAvailable
+                  ? "bg-zinc-900/60 border-zinc-800 text-zinc-500"
+                  : isOnlineMatch
+                    ? "bg-neon-yellow/20 border-neon-yellow text-neon-yellow shadow-[0_0_8px_rgba(255,230,0,0.3)]"
+                    : isBlocked
+                      ? "bg-red-950/40 border-red-900/60 text-red-400"
+                      : "bg-zinc-800/80 border-zinc-700 text-zinc-400"
           }`}
         >
           <span>{theme.shortLabel}</span>

@@ -3,6 +3,7 @@ import { useBookingStore } from "../../store/bookingStore";
 import { useCurrentTime } from "../../hooks/useCurrentTime";
 import {
   ARCADE_SCHEDULE_SLOTS,
+  MIN_BOOKING_ADVANCE_MINUTES,
   SLOT_DURATION_MINUTES,
 } from "../../config/scheduleConfig";
 import {
@@ -10,9 +11,15 @@ import {
   formatTime24,
   isDateWithinAllowedBookingWeek,
   isTimeSlotPast,
+  isTimeSlotWithinAdvanceBuffer,
 } from "../../utils/dateUtils";
 
-export type BaseSlotStatus = "available" | "occupied" | "blocked" | "expired";
+export type BaseSlotStatus =
+  | "available"
+  | "occupied"
+  | "blocked"
+  | "expired"
+  | "too_soon";
 
 export interface FitCheckResult {
   fits: boolean;
@@ -63,11 +70,33 @@ export const useSlotHelpers = () => {
       isTimeSlotPast(selectedDate, time, SLOT_DURATION_MINUTES, now),
     );
 
+  const isDayAdvanceWindowClosed =
+    isDateAllowed &&
+    Boolean(selectedDate) &&
+    !isDayScheduleClosed &&
+    ARCADE_SCHEDULE_SLOTS.every(
+      (time) =>
+        isTimeSlotPast(selectedDate, time, SLOT_DURATION_MINUTES, now) ||
+        isTimeSlotWithinAdvanceBuffer(
+          selectedDate,
+          time,
+          MIN_BOOKING_ADVANCE_MINUTES,
+          now,
+        ),
+    );
+
   useEffect(() => {
     if (
       selectedSlots.length > 0 &&
-      selectedSlots.some((slot) =>
-        isTimeSlotPast(selectedDate, slot, SLOT_DURATION_MINUTES, now),
+      selectedSlots.some(
+        (slot) =>
+          isTimeSlotPast(selectedDate, slot, SLOT_DURATION_MINUTES, now) ||
+          isTimeSlotWithinAdvanceBuffer(
+            selectedDate,
+            slot,
+            MIN_BOOKING_ADVANCE_MINUTES,
+            now,
+          ),
       )
     ) {
       setSelectedSlots([]);
@@ -107,6 +136,17 @@ export const useSlotHelpers = () => {
 
       if (isTimeSlotPast(selectedDate, time, SLOT_DURATION_MINUTES, now)) {
         return "expired";
+      }
+
+      if (
+        isTimeSlotWithinAdvanceBuffer(
+          selectedDate,
+          time,
+          MIN_BOOKING_ADVANCE_MINUTES,
+          now,
+        )
+      ) {
+        return "too_soon";
       }
 
       return "available";
@@ -150,6 +190,7 @@ export const useSlotHelpers = () => {
     requiredSlotsCount,
     isDateAllowed,
     isDayScheduleClosed,
+    isDayAdvanceWindowClosed,
     showInitialSkeleton: !isInitialized && isLoading,
     getBaseStatus,
     checkDurationFit,

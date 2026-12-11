@@ -86,7 +86,7 @@ export const ModalitySelector: React.FC<ModalitySelectorProps> = ({
                 className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                   isSelected
                     ? accentBorder
-                    : "border-white/15 bg-black/50 hover:border-white/30"
+                    : "border-white/15 bg-surface-elevated/60 hover:border-white/30"
                 }`}
               >
                 <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${iconAccent}`} />
@@ -94,7 +94,7 @@ export const ModalitySelector: React.FC<ModalitySelectorProps> = ({
                   <strong className="text-xs sm:text-sm font-extrabold text-white block">
                     {title}
                   </strong>
-                  <span className="text-[11px] text-slate-300 block mt-0.5 leading-snug">
+                  <span className="text-[11px] text-zinc-300 block mt-0.5 leading-snug">
                     {description}
                   </span>
                 </div>
@@ -104,7 +104,7 @@ export const ModalitySelector: React.FC<ModalitySelectorProps> = ({
         </div>
       </div>
 
-      <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-white/15 bg-black/45 cursor-pointer hover:border-white/30 transition-colors">
+      <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-white/15 bg-surface-elevated/55 cursor-pointer hover:border-white/30 transition-colors">
         <div className="flex items-start gap-2.5">
           <Video className={`w-4 h-4 shrink-0 mt-0.5 ${iconAccent}`} />
           <div>
@@ -117,7 +117,7 @@ export const ModalitySelector: React.FC<ModalitySelectorProps> = ({
           type="checkbox"
           checked={streamFacebookLive}
           onChange={(e) => onToggleStream(e.target.checked)}
-          className="w-5 h-5 accent-[#ff2a75] rounded cursor-pointer shrink-0"
+          className="w-5 h-5 accent-neon-pink rounded cursor-pointer shrink-0"
         />
       </label>
     </div>

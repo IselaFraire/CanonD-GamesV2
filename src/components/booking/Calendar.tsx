@@ -15,6 +15,7 @@ interface WeekDayItem {
   dateDMY: string;
   dayName: string;
   relativeTag: string;
+  isPast: boolean;
   isDisabled: boolean;
   statusNote: string;
 }
@@ -72,6 +73,7 @@ export const Calendar: React.FC = () => {
         dateDMY: formatDateDMY(dateISO),
         dayName: DAY_NAMES[cursor.getDay()],
         relativeTag,
+        isPast,
         isDisabled: !isAllowed,
         statusNote,
       });
@@ -92,19 +94,19 @@ export const Calendar: React.FC = () => {
   return (
     <section
       id="booking-step-3"
-      className="p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border border-white/10 scroll-mt-24"
+      className="p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border border-surface-border shadow-xl scroll-mt-24"
     >
-      <div className="flex items-center gap-2.5 mb-1">
+      <div className="flex items-center gap-2.5 mb-2.5">
         <span
-          className={`w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+          className={`w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
             isValidSelection
               ? "bg-neon-green/20 border-neon-green text-neon-green"
               : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
           }`}
         >
-          {isValidSelection ? <Check className="w-3.5 h-3.5" /> : "3"}
+          {isValidSelection ? <Check className="w-4 h-4" /> : "3"}
         </span>
-        <h2 className="text-base font-extrabold text-white">
+        <h2 className="text-lg sm:text-xl font-black text-white">
           3. ¿Qué día vienes?
         </h2>
       </div>
@@ -118,12 +120,14 @@ export const Calendar: React.FC = () => {
               type="button"
               disabled={day.isDisabled}
               onClick={() => setSelectedDate(day.dateISO)}
-              className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
+              className={`p-2.5 rounded-xl border text-center transition-all ${
+                day.isPast ? "hidden md:flex" : "flex"
+              } flex-col items-center justify-center ${
                 isSelected
                   ? selectedClasses
                   : day.isDisabled
                     ? "border-dashed border-white/10 bg-black/30 opacity-40 cursor-not-allowed"
-                    : "border-white/15 bg-black/50 text-white hover:border-white/35 cursor-pointer"
+                    : "border-white/15 bg-surface-elevated/60 text-white hover:border-white/35 cursor-pointer"
               }`}
             >
               <span
@@ -138,12 +142,12 @@ export const Calendar: React.FC = () => {
               <strong className="text-sm font-black mt-0.5">
                 {day.dayName}
               </strong>
-              <span className="text-[11px] text-slate-300 mt-0.5">
+              <span className="text-[11px] text-zinc-300 mt-0.5">
                 {day.dateDMY}
               </span>
               <span
                 className={`text-[10px] font-bold mt-0.5 ${
-                  day.isDisabled ? "text-zinc-400" : "text-emerald-300"
+                  day.isDisabled ? "text-zinc-400" : "text-status-available"
                 }`}
               >
                 {day.statusNote}

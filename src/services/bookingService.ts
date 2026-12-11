@@ -1,11 +1,19 @@
-import type { IBookingService } from "./IBookingService";
-import type { BookingSlot, BlockedSlot, MachineId } from "../types";
-import { canCancelBooking, formatTime24 } from "../utils/dateUtils";
-import { isFirebaseProviderEnabled } from "../config/firebaseConfig";
 import {
-  FirebaseBookingService,
   SlotCollisionError,
-} from "./firebase/firebaseBookingService";
+  type IBookingService,
+} from "./IBookingService";
+import type { BookingSlot, BlockedSlot, MachineId } from "../types";
+import {
+  MIN_BOOKING_ADVANCE_HOURS,
+  MIN_BOOKING_ADVANCE_MINUTES,
+  SLOT_DURATION_MINUTES,
+} from "../config/scheduleConfig";
+import {
+  canCancelBooking,
+  formatTime24,
+  isTimeSlotPast,
+  isTimeSlotWithinAdvanceBuffer,
+} from "../utils/dateUtils";
 
 export { SlotCollisionError };
 
@@ -99,6 +107,19 @@ export class MockBookingService implements IBookingService {
   }
 
   async addBooking(booking: BookingSlot): Promise<BookingSlot> {
+    if (
+      isTimeSlotPast(booking.date, booking.time, SLOT_DURATION_MINUTES) ||
+      isTimeSlotWithinAdvanceBuffer(
+        booking.date,
+        booking.time,
+        MIN_BOOKING_ADVANCE_MINUTES,
+      )
+    ) {
+      throw new Error(
+        `Las reservaciones requieren al menos ${MIN_BOOKING_ADVANCE_HOURS} horas de anticipación.`,
+      );
+    }
+
     const data = getStoredData();
 
     const collidesWithBooking = data.bookings.some(
@@ -232,6 +253,78 @@ export class MockBookingService implements IBookingService {
   }
 }
 
-export const bookingService: IBookingService = isFirebaseProviderEnabled()
-  ? new FirebaseBookingService()
-  : new MockBookingService();
+class LazyFirebaseBookingService implements IBookingService {
+  private delegatePromise?: Promise<IBookingService>;
+
+  private getDelegate(): Promise<IBookingService> {
+    this.delegatePromise ??= import("./firebase/firebaseBookingService").then(
+      ({ FirebaseBookingService }) => new FirebaseBookingService(),
+    );
+    return this.delegatePromise;
+  }
+
+  async getBookings(): Promise<BookingSlot[]> {
+    return (await this.getDelegate()).getBookings();
+  }
+
+  async getBookingsByMachineAndDate(
+    machineId: MachineId,
+    date: string,
+  ): Promise<BookingSlot[]> {
+    return (await this.getDelegate()).getBookingsByMachineAndDate(
+      machineId,
+      date,
+    );
+  }
+
+  async addBooking(booking: BookingSlot): Promise<BookingSlot> {
+    return (await this.getDelegate()).addBooking(booking);
+  }
+
+  async cancelBooking(
+    bookingId: string,
+    pin: string,
+  ): Promise<{ success: boolean; message: string }> {
+    return (await this.getDelegate()).cancelBooking(bookingId, pin);
+  }
+
+  async adminCancelBooking(bookingId: string): Promise<boolean> {
+    return (await this.getDelegate()).adminCancelBooking(bookingId);
+  }
+
+  async getBookingsByPhoneAndPin(
+    phone: string,
+    pin: string,
+  ): Promise<BookingSlot[]> {
+    return (await this.getDelegate()).getBookingsByPhoneAndPin(phone, pin);
+  }
+
+  async getBlockedSlots(): Promise<BlockedSlot[]> {
+    return (await this.getDelegate()).getBlockedSlots();
+  }
+
+  async blockTimeSlot(
+    machineId: MachineId,
+    date: string,
+    time: string,
+    reason: string,
+    blockedBy: string,
+  ): Promise<BlockedSlot> {
+    return (await this.getDelegate()).blockTimeSlot(
+      machineId,
+      date,
+      time,
+      reason,
+      blockedBy,
+    );
+  }
+
+  async unblockTimeSlot(blockedSlotId: string): Promise<boolean> {
+    return (await this.getDelegate()).unblockTimeSlot(blockedSlotId);
+  }
+}
+
+export const bookingService: IBookingService =
+  import.meta.env.VITE_DATA_PROVIDER === "firebase"
+    ? new LazyFirebaseBookingService()
+    : new MockBookingService();

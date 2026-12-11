@@ -36,14 +36,14 @@ export const ConfirmModal: React.FC = () => {
 
   const isWarning = variant === "warning";
   const borderGlowClass = isWarning
-    ? "border-neon-yellow/50 shadow-[0_0_35px_rgba(255,230,0,0.2)]"
+    ? "border-amber-500/50 shadow-[0_0_35px_rgba(245,158,11,0.2)]"
     : "border-neon-pink/50 shadow-[0_0_35px_rgba(255,42,119,0.25)]";
   const badgeClass = isWarning
-    ? "border-neon-yellow/50 bg-neon-yellow/10 text-neon-yellow"
+    ? "border-amber-500/50 bg-amber-500/10 text-amber-400"
     : "border-neon-pink/50 bg-neon-pink/10 text-neon-pink";
   const confirmButtonClass = isWarning
-    ? "bg-neon-yellow hover:bg-neon-yellow/90 text-black shadow-[0_0_15px_rgba(255,230,0,0.3)]"
-    : "bg-neon-pink hover:bg-[#ff1464] text-white shadow-[0_0_15px_rgba(255,42,119,0.35)]";
+    ? "bg-amber-500 hover:bg-amber-400 text-black shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+    : "bg-neon-pink-cta hover:bg-neon-pink text-white shadow-[0_0_15px_rgba(255,42,119,0.35)]";
 
   return createPortal(
     <div
@@ -56,7 +56,7 @@ export const ConfirmModal: React.FC = () => {
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-description"
         onClick={(event) => event.stopPropagation()}
-        className={`relative w-full max-w-md rounded-2xl bg-[#09090b]/95 border ${borderGlowClass} p-6 text-zinc-100 space-y-5`}
+        className={`relative w-full max-w-md rounded-2xl bg-surface-card/95 border ${borderGlowClass} p-6 text-zinc-100 space-y-5`}
       >
         <button
           type="button"

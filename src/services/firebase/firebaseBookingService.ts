@@ -10,20 +10,14 @@ import {
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { FirebaseError } from "firebase/app";
-import type { IBookingService } from "../IBookingService";
+import {
+  SlotCollisionError,
+  type IBookingService,
+} from "../IBookingService";
 import type { BookingSlot, BlockedSlot, MachineId } from "../../types";
 import { getFirebaseServices } from "../../config/firebaseConfig";
 
-export class SlotCollisionError extends Error {
-  readonly code = "already-exists";
-
-  constructor(
-    message: string = "El horario seleccionado acaba de ser ocupado o bloqueado. Se actualizó la disponibilidad.",
-  ) {
-    super(message);
-    this.name = "SlotCollisionError";
-  }
-}
+export { SlotCollisionError };
 
 interface CreateBookingResponse {
   booking: BookingSlot;

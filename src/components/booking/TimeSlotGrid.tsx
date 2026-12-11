@@ -21,6 +21,7 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
     requiredSlotsCount,
     isDateAllowed,
     isDayScheduleClosed,
+    isDayAdvanceWindowClosed,
     showInitialSkeleton,
     getBaseStatus,
     checkDurationFit,
@@ -44,24 +45,24 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
   return (
     <section
       id="booking-step-4"
-      className={`p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border transition-all scroll-mt-24 ${
+      className={`p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border shadow-xl transition-all scroll-mt-24 ${
         isHighlighted
           ? "border-neon-yellow shadow-[0_0_22px_rgba(255,230,0,0.3)]"
-          : "border-white/10"
+          : "border-surface-border"
       }`}
     >
       <div className="flex items-center justify-between gap-2 mb-1">
         <div className="flex items-center gap-2.5">
           <span
-            className={`w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+            className={`w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
               hasSelected
                 ? "bg-neon-green/20 border-neon-green text-neon-green"
                 : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
             }`}
           >
-            {hasSelected ? <Check className="w-3.5 h-3.5" /> : "4"}
+            {hasSelected ? <Check className="w-4 h-4" /> : "4"}
           </span>
-          <h2 className="text-base font-extrabold text-white">
+          <h2 className="text-lg sm:text-xl font-black text-white">
             4. ¿A qué hora empiezas?
           </h2>
         </div>
@@ -74,7 +75,7 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
         </span>
       </div>
 
-      <p className="text-xs sm:text-sm text-slate-300 mb-3.5">
+      <p className="text-xs sm:text-sm text-zinc-300 mb-3.5">
         {selectedDuration <= 0
           ? "Primero elige cuánto tiempo quieres jugar en el Paso 2."
           : ""}
@@ -87,9 +88,17 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
         </div>
       )}
 
+      {isDayAdvanceWindowClosed && (
+        <div className="p-3 mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs text-amber-100 font-bold leading-relaxed">
+          Las reservaciones requieren al menos 4 horas de anticipación, por lo
+          que ya no quedan horarios disponibles para apartar hoy. Elige otro día
+          en el Paso 3.
+        </div>
+      )}
+
       {fitWarning && (
-        <div className="p-3 mb-3 rounded-xl border border-neon-yellow/50 bg-neon-yellow/10 text-xs text-amber-100 leading-relaxed flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-neon-yellow shrink-0 mt-0.5" />
+        <div className="p-3 mb-3 rounded-xl border border-amber-500/45 bg-amber-500/10 text-xs text-amber-100 leading-relaxed flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <span>{fitWarning}</span>
         </div>
       )}
@@ -115,21 +124,32 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
             const label12 = formatTimeSlotRange12(time, 30);
 
             if (baseStatus !== "available") {
+              const isTooSoon = baseStatus === "too_soon";
               const statusText =
                 baseStatus === "blocked"
                   ? "Mantenimiento"
                   : baseStatus === "occupied"
                     ? "Ocupado"
-                    : "Finalizado";
+                    : isTooSoon
+                      ? "Requiere 4h antes"
+                      : "Finalizado";
               return (
                 <div
                   key={time}
-                  className="min-h-[58px] p-2.5 rounded-xl border border-white/10 bg-zinc-950/75 opacity-55 flex flex-col justify-between select-none cursor-not-allowed"
+                  className={`min-h-[58px] p-2.5 rounded-xl border bg-zinc-950/75 flex flex-col justify-between select-none cursor-not-allowed ${
+                    isTooSoon
+                      ? "border-amber-500/25 opacity-70"
+                      : "border-white/10 opacity-55"
+                  }`}
                 >
                   <span className="text-xs font-bold text-zinc-400">
                     {label12}
                   </span>
-                  <span className="text-[11px] font-bold text-zinc-500">
+                  <span
+                    className={`text-[11px] font-bold ${
+                      isTooSoon ? "text-amber-300/80" : "text-zinc-500"
+                    }`}
+                  >
                     {statusText}
                   </span>
                 </div>
@@ -157,7 +177,7 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
                       );
                     }
                   }}
-                  className="min-h-[58px] p-2.5 rounded-xl border border-dashed border-neon-yellow/35 bg-neon-yellow/[0.04] text-left flex flex-col justify-between cursor-pointer hover:border-neon-yellow/60 transition-colors"
+                  className="min-h-[58px] p-2.5 rounded-xl border border-dashed border-amber-500/35 bg-amber-500/[0.05] text-left flex flex-col justify-between cursor-pointer hover:border-amber-400/60 transition-colors"
                 >
                   <span className="text-xs font-bold text-zinc-200">
                     {label12}
@@ -188,7 +208,7 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
                 className={`min-h-[58px] p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
                   isSelected
                     ? selectedClasses
-                    : "border-white/15 bg-black/50 text-white hover:border-white/35"
+                    : "border-white/15 bg-surface-elevated/60 text-white hover:border-white/35"
                 }`}
               >
                 <span className="text-xs sm:text-[13px] font-extrabold">
@@ -196,7 +216,7 @@ export const TimeSlotGrid: React.FC<TimeSlotGridProps> = ({
                 </span>
                 <span
                   className={`text-[11px] font-bold ${
-                    isSelected ? "text-white" : "text-emerald-300"
+                    isSelected ? "text-white" : "text-status-available"
                   }`}
                 >
                   {isSelected ? "✓ Seleccionado" : "Disponible"}

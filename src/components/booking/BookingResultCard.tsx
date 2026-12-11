@@ -37,7 +37,11 @@ export const BookingResultCard: React.FC<BookingResultCardProps> = ({
       : `${booking.durationMinutes / 60}h`;
 
   return (
-    <div className="p-4 sm:p-5 rounded-xl bg-black/95 backdrop-blur-md border border-white/15 shadow-xl space-y-3.5">
+    <div
+      className={`p-4 sm:p-5 rounded-xl bg-surface-base/75 backdrop-blur-md border shadow-lg space-y-3.5 ${
+        isM1 ? "border-neon-pink/35" : "border-neon-cyan/35"
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
         <span className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
           <Gamepad2
@@ -63,8 +67,8 @@ export const BookingResultCard: React.FC<BookingResultCardProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-200">
-        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#07070b] border border-white/10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-zinc-200">
+        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-elevated/55 border border-white/10">
           <Calendar className="w-4 h-4 text-neon-yellow shrink-0" />
           <span>
             Fecha:{" "}
@@ -74,7 +78,7 @@ export const BookingResultCard: React.FC<BookingResultCardProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#07070b] border border-white/10">
+        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-elevated/55 border border-white/10">
           <Clock className="w-4 h-4 text-neon-cyan shrink-0" />
           <span>
             Horario:{" "}
@@ -102,7 +106,7 @@ export const BookingResultCard: React.FC<BookingResultCardProps> = ({
       )}
 
       <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-xs sm:text-sm text-slate-300">
+        <div className="text-xs sm:text-sm text-zinc-300">
           Jugador:{" "}
           <strong className="text-white">{booking.bookedBy.nickname}</strong>
         </div>
@@ -113,8 +117,8 @@ export const BookingResultCard: React.FC<BookingResultCardProps> = ({
           onClick={() => onCancel(booking.id)}
           className={`self-end sm:self-auto py-2 px-3.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition-all ${
             !isCancellable
-              ? "border-white/10 bg-black text-zinc-500 cursor-not-allowed"
-              : "border-red-500/50 bg-red-950/60 text-red-200 hover:bg-red-600 hover:text-white cursor-pointer disabled:opacity-50"
+              ? "border-white/10 bg-surface-elevated/40 text-zinc-500 cursor-not-allowed"
+              : "border-neon-pink/50 bg-neon-pink/15 text-neon-pink hover:bg-neon-pink-cta hover:text-white cursor-pointer disabled:opacity-50"
           }`}
         >
           <Trash2 className="w-3.5 h-3.5" />

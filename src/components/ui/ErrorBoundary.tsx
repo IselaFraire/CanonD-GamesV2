@@ -51,10 +51,10 @@ export class ErrorBoundary extends React.Component<
     }
 
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface-base text-white flex items-center justify-center p-4">
         <div
           role="alert"
-          className="relative w-full max-w-lg p-6 sm:p-8 rounded-2xl bg-[#09090b]/95 border border-neon-pink/60 shadow-[0_0_40px_rgba(255,42,119,0.25)] text-center space-y-5"
+          className="relative w-full max-w-lg p-6 sm:p-8 rounded-2xl bg-surface-card/95 border border-neon-pink/60 shadow-[0_0_40px_rgba(255,51,85,0.25)] text-center space-y-5"
         >
           <div className="w-16 h-16 mx-auto rounded-2xl border border-neon-pink/50 bg-neon-pink/10 flex items-center justify-center text-neon-pink">
             <AlertOctagon className="w-8 h-8" />
@@ -79,7 +79,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReload}
-              className="w-full sm:w-auto py-2.5 px-5 rounded-xl bg-neon-pink hover:bg-[#ff1464] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full sm:w-auto py-2.5 px-5 rounded-xl bg-neon-pink-cta hover:bg-neon-pink text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Recargar Aplicación</span>

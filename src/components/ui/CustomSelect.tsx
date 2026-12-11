@@ -48,29 +48,29 @@ export function CustomSelect<T extends string = string>({
   const activeBorderAndShadow = isAmber
     ? "border-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.35)]"
     : isPink
-      ? "border-[#ff2a75] shadow-[0_0_12px_rgba(255,42,119,0.3)]"
-      : "border-[#00e5ff] shadow-[0_0_12px_rgba(0,229,255,0.3)]";
+      ? "border-neon-pink shadow-[0_0_12px_rgba(255,42,119,0.3)]"
+      : "border-neon-cyan shadow-[0_0_12px_rgba(0,229,255,0.3)]";
 
   const activeChevronColor = isAmber
     ? "text-amber-400"
     : isPink
-      ? "text-[#ff2a75]"
-      : "text-[#00e5ff]";
+      ? "text-neon-pink"
+      : "text-neon-cyan";
   const selectedItemClasses = isAmber
     ? "bg-amber-500/20 text-amber-300 font-semibold"
     : isPink
-      ? "bg-[#ff2a75]/20 text-[#ff2a75] font-semibold"
-      : "bg-[#00e5ff]/20 text-[#00e5ff] font-semibold";
+      ? "bg-neon-pink/20 text-neon-pink font-semibold"
+      : "bg-neon-cyan/20 text-neon-cyan font-semibold";
   const checkIconColor = isAmber
     ? "text-amber-400"
     : isPink
-      ? "text-[#ff2a75]"
-      : "text-[#00e5ff]";
+      ? "text-neon-pink"
+      : "text-neon-cyan";
   const defaultDotColor = isAmber
     ? "bg-amber-400"
     : isPink
-      ? "bg-[#ff2a75]"
-      : "bg-[#00e5ff]";
+      ? "bg-neon-pink"
+      : "bg-neon-cyan";
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -98,7 +98,7 @@ export function CustomSelect<T extends string = string>({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`w-full ${paddingClass} rounded-lg bg-black/80 border text-zinc-100 text-sm outline-none transition-all flex items-center justify-between cursor-pointer ${
+        className={`w-full ${paddingClass} rounded-lg bg-surface-elevated/80 border text-zinc-100 text-sm outline-none transition-all flex items-center justify-between cursor-pointer ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         } ${
           isOpen
@@ -123,7 +123,7 @@ export function CustomSelect<T extends string = string>({
 
       {/* Menú Desplegable */}
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-1.5 py-1.5 rounded-lg bg-[#0c0c12]/95 backdrop-blur-md border border-white/10 shadow-2xl z-50 overflow-hidden animate-in fade-in duration-150">
+        <div className="absolute left-0 right-0 mt-1.5 py-1.5 rounded-lg bg-surface-elevated/95 backdrop-blur-md border border-surface-border shadow-2xl z-50 overflow-hidden animate-in fade-in duration-150">
           <ul
             role="listbox"
             className="flex flex-col gap-0.5 px-1 max-h-60 overflow-y-auto"
@@ -156,8 +156,8 @@ export function CustomSelect<T extends string = string>({
                               ? isAmber
                                 ? "text-amber-400"
                                 : isPink
-                                  ? "text-[#ff2a75]"
-                                  : "text-[#00e5ff]"
+                                  ? "text-neon-pink"
+                                  : "text-neon-cyan"
                               : "text-zinc-500"
                           }`}
                         />

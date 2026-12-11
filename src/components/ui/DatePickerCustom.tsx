@@ -77,31 +77,31 @@ export const DatePickerCustom: React.FC<DatePickerCustomProps> = ({
   const activeBorderAndShadow = isAmber
     ? "border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.35)]"
     : isPink
-      ? "border-[#ff2a75] shadow-[0_0_15px_rgba(255,42,119,0.35)]"
-      : "border-[#00e5ff] shadow-[0_0_15px_rgba(0,229,255,0.35)]";
+      ? "border-neon-pink shadow-[0_0_15px_rgba(255,42,119,0.35)]"
+      : "border-neon-cyan shadow-[0_0_15px_rgba(0,229,255,0.35)]";
 
   const dotColor = isAmber
     ? "bg-amber-400"
     : isPink
-      ? "bg-[#ff2a75]"
-      : "bg-[#00e5ff]";
+      ? "bg-neon-pink"
+      : "bg-neon-cyan";
   const iconColor = isAmber
     ? "text-amber-400"
     : isPink
-      ? "text-[#ff2a75]"
-      : "text-[#00e5ff]";
+      ? "text-neon-pink"
+      : "text-neon-cyan";
 
   const selectedDayClasses = isAmber
     ? "bg-amber-500 text-black font-black shadow-[0_0_12px_rgba(245,158,11,0.6)] scale-105"
     : isPink
-      ? "bg-[#ff2a75]/25 border border-[#ff2a75] text-[#ff2a75] font-bold shadow-[0_0_12px_rgba(255,42,119,0.35)] scale-105"
-      : "bg-[#00e5ff]/25 border border-[#00e5ff] text-[#00e5ff] font-bold shadow-[0_0_12px_rgba(0,229,255,0.35)] scale-105";
+      ? "bg-neon-pink/25 border border-neon-pink text-neon-pink font-bold shadow-[0_0_12px_rgba(255,42,119,0.35)] scale-105"
+      : "bg-neon-cyan/25 border border-neon-cyan text-neon-cyan font-bold shadow-[0_0_12px_rgba(0,229,255,0.35)] scale-105";
 
   const hoverDayClasses = isAmber
     ? "hover:border-amber-500/60 hover:text-amber-300 hover:bg-amber-500/10"
     : isPink
-      ? "hover:border-[#ff2a75]/60 hover:text-[#ff2a75] hover:bg-[#ff2a75]/10"
-      : "hover:border-[#00e5ff]/60 hover:text-[#00e5ff] hover:bg-[#00e5ff]/10";
+      ? "hover:border-neon-pink/60 hover:text-neon-pink hover:bg-neon-pink/10"
+      : "hover:border-neon-cyan/60 hover:text-neon-cyan hover:bg-neon-cyan/10";
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth(); // 0-indexed
@@ -163,7 +163,7 @@ export const DatePickerCustom: React.FC<DatePickerCustomProps> = ({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className={`group w-full px-4 py-3 rounded-lg bg-black/80 border text-zinc-100 text-sm outline-none transition-all flex items-center justify-between cursor-pointer ${
+        className={`group w-full px-4 py-3 rounded-lg bg-surface-elevated/80 border text-zinc-100 text-sm outline-none transition-all flex items-center justify-between cursor-pointer ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         } ${
           isOpen
@@ -225,12 +225,12 @@ export const DatePickerCustom: React.FC<DatePickerCustomProps> = ({
             align === "right"
               ? "right-0 max-w-[calc(100vw-2rem)]"
               : "left-0 max-w-[calc(100vw-2rem)]"
-          } mt-2 w-72 sm:w-80 p-3.5 sm:p-4 rounded-2xl bg-zinc-950/98 backdrop-blur-xl border shadow-[0_15px_45px_rgba(0,0,0,0.9)] z-[100] animate-in fade-in duration-150 ${
+          } mt-2 w-72 sm:w-80 p-3.5 sm:p-4 rounded-2xl bg-surface-elevated/98 backdrop-blur-xl border shadow-[0_15px_45px_rgba(0,0,0,0.9)] z-[100] animate-in fade-in duration-150 ${
             isAmber
               ? "border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.25)]"
               : isPink
-                ? "border-[#ff2a75]/40 shadow-[0_0_25px_rgba(255,42,119,0.25)]"
-                : "border-[#00e5ff]/40 shadow-[0_0_25px_rgba(0,229,255,0.25)]"
+                ? "border-neon-pink/40 shadow-[0_0_25px_rgba(255,42,119,0.25)]"
+                : "border-neon-cyan/40 shadow-[0_0_25px_rgba(0,229,255,0.25)]"
           }`}
         >
           {/* Encabezado: Mes, Año y Controles */}
@@ -240,8 +240,8 @@ export const DatePickerCustom: React.FC<DatePickerCustomProps> = ({
                 isAmber
                   ? "text-amber-400"
                   : isPink
-                    ? "text-[#ff2a75]"
-                    : "text-[#00e5ff]"
+                    ? "text-neon-pink"
+                    : "text-neon-cyan"
               }`}
             >
               {monthName}
@@ -330,8 +330,8 @@ export const DatePickerCustom: React.FC<DatePickerCustomProps> = ({
                 isAmber
                   ? "text-amber-400"
                   : isPink
-                    ? "text-[#ff2a75]"
-                    : "text-[#00e5ff]"
+                    ? "text-neon-pink"
+                    : "text-neon-cyan"
               }`}
             >
               • Hoy

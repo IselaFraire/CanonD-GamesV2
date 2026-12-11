@@ -35,7 +35,7 @@ export const PrivacyNoticeModal: React.FC<PrivacyNoticeModalProps> = ({
         aria-modal="true"
         aria-labelledby="privacy-modal-title"
         onClick={(event) => event.stopPropagation()}
-        className="relative bg-[#0b0c10] border border-neon-pink/40 p-6 rounded-2xl max-w-lg w-full text-slate-300 shadow-[0_0_35px_rgba(255,42,119,0.2)] space-y-4"
+        className="relative bg-surface-card/95 border border-neon-pink/40 p-6 rounded-2xl max-w-lg w-full text-zinc-300 shadow-[0_0_35px_rgba(255,51,85,0.2)] space-y-4"
       >
         <button
           type="button"
@@ -56,7 +56,7 @@ export const PrivacyNoticeModal: React.FC<PrivacyNoticeModalProps> = ({
           </h3>
         </div>
 
-        <p className="text-xs leading-relaxed text-slate-300">
+        <p className="text-xs leading-relaxed text-zinc-300">
           Canon-D Games recaba únicamente los datos necesarios para gestionar tu
           turno:{" "}
           <strong className="text-white">
@@ -66,7 +66,7 @@ export const PrivacyNoticeModal: React.FC<PrivacyNoticeModalProps> = ({
           , además de la modalidad de juego elegida.
         </p>
 
-        <p className="text-xs leading-relaxed text-slate-400">
+        <p className="text-xs leading-relaxed text-zinc-400">
           La información se resguarda de forma segura mediante infraestructura
           en la nube para asignación, consulta y cancelación exclusiva de
           reservaciones. Los horarios públicos muestran disponibilidad sin

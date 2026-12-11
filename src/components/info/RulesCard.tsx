@@ -6,21 +6,21 @@ export const RulesCard: React.FC = () => {
   const { rules } = useRulesStore();
 
   return (
-    <section className="w-full p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border border-neon-pink/25 mt-2">
-      <div className="flex items-center gap-2 mb-3 pb-2.5 border-b border-white/10">
+    <section className="w-full p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border border-surface-border shadow-xl mt-2">
+      <div className="flex items-center gap-2.5 mb-3.5 pb-3 border-b border-white/10">
         <ShieldCheck className="w-5 h-5 text-neon-pink shrink-0" />
         <div>
-          <h2 className="text-sm sm:text-base font-extrabold text-white">
+          <h2 className="text-base sm:text-lg font-black text-white">
             Reglas básicas del local
           </h2>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-zinc-300">
             Léelas una sola vez antes de acudir a tu turno
           </p>
         </div>
       </div>
 
       {rules.length === 0 ? (
-        <p className="text-xs text-slate-400 py-2">
+        <p className="text-xs text-zinc-400 py-2">
           No hay reglas adicionales registradas por el momento.
         </p>
       ) : (
@@ -28,7 +28,7 @@ export const RulesCard: React.FC = () => {
           {rules.map((rule, index) => (
             <li
               key={rule.id}
-              className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed"
+              className="flex items-start gap-2.5 p-3.5 rounded-xl bg-surface-elevated/60 border border-white/10 text-xs sm:text-sm text-zinc-200 leading-relaxed"
             >
               <span className="w-5 h-5 rounded-full bg-neon-pink/15 border border-neon-pink/50 text-neon-pink text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 {index + 1}

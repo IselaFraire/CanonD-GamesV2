@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Navbar } from "./components/layout/Navbar";
+import { MobileMenu } from "./components/layout/MobileMenu";
 import { Footer } from "./components/layout/Footer";
 import { ScrollToTop } from "./components/layout/ScrollToTop";
 import { ProtectedRoute } from "./features/auth";
@@ -46,7 +47,7 @@ export const App: React.FC = () => {
     <ErrorBoundary>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <ScrollToTop />
-        <div className="min-h-screen flex flex-col text-white bg-transparent relative">
+        <div className="min-h-screen flex flex-col text-white bg-transparent relative pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
           <BackgroundCanvas />
           <Navbar />
           <main className="flex-1 relative z-10">
@@ -72,6 +73,7 @@ export const App: React.FC = () => {
           <div className="relative z-10">
             <Footer />
           </div>
+          <MobileMenu />
           <ToastContainer />
           <ConfirmModal />
           <LoadingOverlay />

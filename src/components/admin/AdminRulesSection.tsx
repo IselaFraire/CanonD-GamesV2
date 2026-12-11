@@ -136,7 +136,7 @@ export const AdminRulesSection: React.FC<AdminRulesSectionProps> = ({
                 onKeyDown={(e) => {
                   if (e.key === "Escape") handleCancelEditRule();
                 }}
-                className="w-full px-3 py-1.5 rounded-lg bg-black/80 border border-neon-pink/50 text-zinc-100 text-xs outline-none focus:border-neon-pink transition-all resize-none"
+                className="w-full px-3 py-1.5 rounded-lg bg-surface-elevated/80 border border-neon-pink/50 text-zinc-100 text-xs outline-none focus:border-neon-pink transition-all resize-none"
               />
             );
           }
@@ -228,7 +228,7 @@ export const AdminRulesSection: React.FC<AdminRulesSectionProps> = ({
   );
 
   return (
-    <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg overflow-hidden shadow-xl">
+    <div className="bg-surface-card/90 backdrop-blur-md border border-surface-border rounded-2xl overflow-hidden shadow-xl">
       <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10">
         <div className="flex items-center gap-2 text-xs text-white uppercase font-bold">
           <ShieldAlert className="w-4 h-4 text-neon-pink" />
@@ -277,7 +277,7 @@ export const AdminRulesSection: React.FC<AdminRulesSectionProps> = ({
             placeholder="Describe la norma obligatoria (ej. No mover los tableros de la cabina...)"
             value={newRuleDescription}
             onChange={(e) => setNewRuleDescription(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-black/80 border border-white/10 text-zinc-100 text-xs outline-none focus:border-neon-pink transition-all resize-none placeholder:text-zinc-500"
+            className="w-full px-3 py-2 rounded-lg bg-surface-elevated/80 border border-white/10 text-zinc-100 text-xs outline-none focus:border-neon-pink transition-all resize-none placeholder:text-zinc-500"
           />
           <div className="flex justify-end gap-2">
             <button

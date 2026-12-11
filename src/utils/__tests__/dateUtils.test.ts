@@ -12,6 +12,7 @@ import {
   isDateInCurrentWeek,
   isDateWithinAllowedBookingWeek,
   isTimeSlotPast,
+  isTimeSlotWithinAdvanceBuffer,
   parseDMYToISO,
 } from '../dateUtils'
 
@@ -137,6 +138,30 @@ describe('dateUtils', () => {
       expect(isTimeSlotPast('2026-12-01', '14:30', 30, at2300)).toBe(false)
       // Día anterior siempre está vencido
       expect(isTimeSlotPast('2026-11-29', '21:30', 30, at2159)).toBe(true)
+    })
+
+    it('valida el colchón mínimo de 4 horas (240 min) respecto a la hora actual', () => {
+      // Ejemplo 1: Si entra a las 10:00 AM (+4h = 2:00 PM), puede reservar a partir de las 2:00 PM / 2:30 PM
+      const at1000 = new Date(2026, 10, 11, 10, 0, 45)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '13:30', 240, at1000)).toBe(true)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '14:00', 240, at1000)).toBe(false)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '14:30', 240, at1000)).toBe(false)
+
+      // Minutos intermedios: a las 10:30 AM permite 2:30 PM; a las 10:31 AM o 10:40 AM exige 3:00 PM
+      const at1030 = new Date(2026, 10, 11, 10, 30, 50)
+      const at1040 = new Date(2026, 10, 11, 10, 40, 0)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '14:30', 240, at1030)).toBe(false)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '14:30', 240, at1040)).toBe(true)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '15:00', 240, at1040)).toBe(false)
+
+      // Ejemplo 2: Si entra a la 1:00 PM (+4h = 5:00 PM), bloquea hasta 4:30 PM y permite desde las 5:00 PM
+      const at1300 = new Date(2026, 10, 11, 13, 0, 0)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '16:30', 240, at1300)).toBe(true)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-11', '17:00', 240, at1300)).toBe(false)
+
+      // Cruce de medianoche: a las 11:30 PM el día siguiente a las 2:30 PM cumple sobradamente las 4h
+      const at2330 = new Date(2026, 10, 11, 23, 30, 0)
+      expect(isTimeSlotWithinAdvanceBuffer('2026-11-12', '14:30', 240, at2330)).toBe(false)
     })
   })
 })

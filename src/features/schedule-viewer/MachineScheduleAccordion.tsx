@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useBookingStore } from "../../store/bookingStore";
 import { useMachineSchedule } from "./hooks/useMachineSchedule";
 import { ScheduleDaySelector } from "./ScheduleDaySelector";
@@ -38,15 +38,31 @@ export const MachineScheduleAccordion: React.FC<
   const isLoading = useBookingStore((state) => state.isLoading);
   const showInitialSkeleton = !isInitialized && isLoading;
 
-  // Acordeones abiertos independientemente en móvil/desktop
-  // Máquina 1 abierta por defecto en móvil, y en desktop ambas pueden estar abiertas
-  const [openMachine1, setOpenMachine1] = useState<boolean>(true);
-  const [openMachine2, setOpenMachine2] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return window.innerWidth >= 1024;
+  // En móvil/columna simple (< 1024px) ambos acordeones inician siempre cerrados;
+  // en escritorio (>= 1024px, vista de 2 columnas) inician desplegados.
+  const isDesktopViewport = () =>
+    typeof window !== "undefined" && window.innerWidth >= 1024;
+
+  const [openMachine1, setOpenMachine1] = useState<boolean>(isDesktopViewport);
+  const [openMachine2, setOpenMachine2] = useState<boolean>(isDesktopViewport);
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
     }
-    return false;
-  });
+
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      setOpenMachine1(event.matches);
+      setOpenMachine2(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleViewportChange);
+    return () => mediaQuery.removeEventListener("change", handleViewportChange);
+  }, []);
 
   return (
     <section

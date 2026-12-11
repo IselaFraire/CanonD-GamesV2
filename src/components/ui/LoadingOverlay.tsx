@@ -34,17 +34,17 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
       style={{ touchAction: "none" }}
     >
       {/* Contenedor Glassmorphic Cyberpunk */}
-      <div className="relative max-w-sm w-full mx-auto p-8 rounded-2xl bg-black/90 border border-white/10 backdrop-blur-xl shadow-2xl flex flex-col items-center text-center space-y-6">
+      <div className="relative max-w-sm w-full mx-auto p-8 rounded-2xl bg-surface-card/95 border border-surface-border backdrop-blur-xl shadow-2xl flex flex-col items-center text-center space-y-6">
         {/* Glow de acento superior */}
         <div className="absolute -top-px left-8 right-8 h-0.5 bg-gradient-to-r from-neon-pink via-neon-yellow to-neon-cyan" />
 
         {/* Spinner Dual Neón: Rosa neón (#ff2a75) y Cian eléctrico (#00e5ff) */}
         <div className="relative w-24 h-24 flex items-center justify-center">
           {/* Anillo exterior - Rosa neón (Máquina 1) */}
-          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#ff2a75] border-r-[#ff2a75] shadow-[0_0_25px_rgba(255,42,119,0.5)] animate-spin" />
+          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-neon-pink border-r-neon-pink shadow-[0_0_25px_rgba(255,42,119,0.5)] animate-spin" />
 
-          {/* Anillo interior - Azul cian eléctrico (Máquina 2) girando en sentido inverso */}
-          <div className="absolute inset-2.5 rounded-full border-4 border-transparent border-b-[#00e5ff] border-l-[#00e5ff] shadow-[0_0_25px_rgba(0,229,255,0.5)] animate-spin [animation-direction:reverse] [animation-duration:1.2s]" />
+          {/* Anillo interior - Acento Cabina 2 girando en sentido inverso */}
+          <div className="absolute inset-2.5 rounded-full border-4 border-transparent border-b-neon-cyan border-l-neon-cyan shadow-[0_0_25px_rgba(0,229,255,0.5)] animate-spin [animation-direction:reverse] [animation-duration:1.2s]" />
 
           {/* Núcleo central con pulso neón */}
           <div className="relative w-7 h-7 rounded-full bg-gradient-to-tr from-neon-pink to-neon-cyan flex items-center justify-center shadow-[0_0_15px_rgba(255,230,0,0.8)] animate-pulse">
@@ -63,7 +63,7 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
             {currentMessage}
           </h3>
 
-          <p className="text-xs font-mono text-slate-400 max-w-xs mx-auto">
+          <p className="text-xs font-mono text-zinc-400 max-w-xs mx-auto">
             {submessage}
           </p>
         </div>

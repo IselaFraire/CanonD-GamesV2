@@ -67,7 +67,7 @@ export const AdminBlockedSlotsSection: React.FC<
   const isM1Active = activeMachine === "machine-1";
 
   return (
-    <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg overflow-hidden shadow-xl">
+    <div className="bg-surface-card/90 backdrop-blur-md border border-surface-border rounded-2xl overflow-hidden shadow-xl">
       {/* Encabezado y Tabs por Máquina */}
       <div className="p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-white uppercase font-bold">
@@ -79,7 +79,7 @@ export const AdminBlockedSlotsSection: React.FC<
         <div
           role="tablist"
           aria-label="Filtrar bloqueos por máquina"
-          className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-black/70 border border-white/10"
+          className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-surface-elevated/80 border border-white/10"
         >
           {MACHINE_TABS.map((tab) => {
             const isSelected = activeMachine === tab.id;
@@ -87,17 +87,17 @@ export const AdminBlockedSlotsSection: React.FC<
             const count = countsByMachine[tab.id];
 
             const activeStyles = isPink
-              ? "bg-[#ff2a75]/15 border-[#ff2a75] text-[#ff2a75] shadow-[0_0_14px_rgba(255,42,119,0.28)]"
-              : "bg-[#00e5ff]/15 border-[#00e5ff] text-[#00e5ff] shadow-[0_0_14px_rgba(0,229,255,0.28)]";
+              ? "bg-neon-pink/15 border-neon-pink text-neon-pink shadow-[0_0_14px_rgba(255,42,119,0.28)]"
+              : "bg-neon-cyan/15 border-neon-cyan text-neon-cyan shadow-[0_0_14px_rgba(0,229,255,0.28)]";
 
             const inactiveStyles = isPink
-              ? "border-transparent text-zinc-400 hover:text-[#ff2a75] hover:bg-[#ff2a75]/5"
-              : "border-transparent text-zinc-400 hover:text-[#00e5ff] hover:bg-[#00e5ff]/5";
+              ? "border-transparent text-zinc-400 hover:text-neon-pink hover:bg-neon-pink/5"
+              : "border-transparent text-zinc-400 hover:text-neon-cyan hover:bg-neon-cyan/5";
 
             const badgeStyles = isSelected
               ? isPink
-                ? "bg-[#ff2a75] text-black"
-                : "bg-[#00e5ff] text-black"
+                ? "bg-neon-pink text-black"
+                : "bg-neon-cyan text-black"
               : "bg-white/10 text-zinc-300";
 
             return (
@@ -138,7 +138,7 @@ export const AdminBlockedSlotsSection: React.FC<
           <p className="text-sm">
             No hay horarios bloqueados para{" "}
             <strong
-              className={isM1Active ? "text-[#ff2a75]" : "text-[#00e5ff]"}
+              className={isM1Active ? "text-neon-pink" : "text-neon-cyan"}
             >
               {isM1Active ? "Máquina 1" : "Máquina 2"}
             </strong>{" "}
@@ -153,15 +153,15 @@ export const AdminBlockedSlotsSection: React.FC<
                 key={block.id}
                 className={`p-3.5 rounded-xl border text-sm space-y-2 flex flex-col justify-between transition-colors ${
                   isM1Active
-                    ? "bg-[#ff2a75]/5 border-[#ff2a75]/35 hover:border-[#ff2a75]/60"
-                    : "bg-[#00e5ff]/5 border-[#00e5ff]/35 hover:border-[#00e5ff]/60"
+                    ? "bg-neon-pink/10 border-neon-pink/35 hover:border-neon-pink/60"
+                    : "bg-neon-cyan/10 border-neon-cyan/35 hover:border-neon-cyan/60"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
                     <strong
                       className={`inline-flex items-center gap-1.5 text-xs uppercase tracking-wide ${
-                        isM1Active ? "text-[#ff2a75]" : "text-[#00e5ff]"
+                        isM1Active ? "text-neon-pink" : "text-neon-cyan"
                       }`}
                     >
                       <Gamepad2 className="w-3.5 h-3.5 shrink-0" />

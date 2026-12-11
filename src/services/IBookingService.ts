@@ -1,5 +1,16 @@
 import type { BookingSlot, BlockedSlot, MachineId } from "../types";
 
+export class SlotCollisionError extends Error {
+  readonly code = "already-exists";
+
+  constructor(
+    message: string = "El horario seleccionado acaba de ser ocupado o bloqueado. Se actualizó la disponibilidad.",
+  ) {
+    super(message);
+    this.name = "SlotCollisionError";
+  }
+}
+
 export interface IBookingService {
   getBookings(): Promise<BookingSlot[]>;
   getBookingsByMachineAndDate(

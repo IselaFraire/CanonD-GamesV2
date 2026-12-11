@@ -1,7 +1,14 @@
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Search } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Search,
+} from "lucide-react";
 import {
   cancelLookupSchema,
   type CancelLookupFormData,
@@ -13,7 +20,8 @@ import { canCancelBooking } from "../utils/dateUtils";
 import { BookingResultCard } from "../features/booking";
 
 export const MiTurno: React.FC = () => {
-  const { getBookingsByPhoneAndPin, cancelBooking } = useBookingStore();
+  const { selectedMachine, getBookingsByPhoneAndPin, cancelBooking } =
+    useBookingStore();
   const { requestConfirm, addToast } = useUiStore();
 
   const [showPin, setShowPin] = useState(true);
@@ -31,11 +39,21 @@ export const MiTurno: React.FC = () => {
     register,
     handleSubmit,
     getValues,
+    control,
     formState: { errors },
   } = useForm<CancelLookupFormData>({
     resolver: zodResolver(cancelLookupSchema),
     defaultValues: { phone: "", pin: "" },
   });
+
+  const watched = useWatch({ control });
+  const isM1 = selectedMachine === "machine-1";
+  const focusRing = isM1
+    ? "focus:border-neon-pink focus:ring-1 focus:ring-neon-pink"
+    : "focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan";
+  const isFormComplete =
+    /^\d{10}$/.test(watched?.phone?.trim() ?? "") &&
+    /^\d{4}$/.test(watched?.pin?.trim() ?? "");
 
   const onSearch = async (data: CancelLookupFormData) => {
     setFeedback(null);
@@ -91,21 +109,35 @@ export const MiTurno: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Mismo estilo visual del contenedor de Horarios Reservados y Disponibles */}
-        <section className="p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border border-white/10 space-y-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-white">
+      <div className="max-w-6xl mx-auto space-y-5">
+        {/* Mismo contenedor, jerarquía y campos que "5. Tus datos para apartar" en Reservar */}
+        <section className="p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border border-surface-border shadow-xl transition-all">
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <span
+              className={`w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+                isFormComplete
+                  ? "bg-neon-green/20 border-neon-green text-neon-green"
+                  : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
+              }`}
+            >
+              {isFormComplete ? (
+                <Check className="w-4 h-4" />
+              ) : (
+                <Search className="w-3.5 h-3.5" />
+              )}
+            </span>
+            <h1 className="text-lg sm:text-xl font-black text-white">
               Consultar o cancelar mi turno
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
-              Escribe el WhatsApp/celular y el PIN de 4 números que inventaste
-              al hacer tu reservación.
-            </p>
           </div>
 
+          <p className="text-xs sm:text-sm text-zinc-300 mb-4 leading-relaxed">
+            Escribe el WhatsApp/celular y el PIN de 4 números que inventaste al
+            hacer tu reservación.
+          </p>
+
           <form onSubmit={handleSubmit(onSearch)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div>
                 <label
                   htmlFor="mt-phone"
@@ -120,7 +152,7 @@ export const MiTurno: React.FC = () => {
                   maxLength={10}
                   placeholder="Ej. 4921234567"
                   {...register("phone")}
-                  className="w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan"
+                  className={`w-full px-3.5 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
                 />
                 {errors.phone && (
                   <p className="text-xs text-rose-400 mt-1">
@@ -144,12 +176,12 @@ export const MiTurno: React.FC = () => {
                     maxLength={4}
                     placeholder="Ej. 1234"
                     {...register("pin")}
-                    className="w-full pl-3.5 pr-24 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan"
+                    className={`w-full pl-3.5 pr-24 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPin((p) => !p)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-zinc-200 hover:text-white flex items-center gap-1 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-surface-elevated/90 border border-white/15 text-xs font-bold text-zinc-200 hover:text-white flex items-center gap-1 cursor-pointer"
                   >
                     {showPin ? (
                       <EyeOff className="w-3.5 h-3.5" />
@@ -168,10 +200,9 @@ export const MiTurno: React.FC = () => {
             </div>
 
             <div className="pt-2.5 border-t border-white/10 flex items-center justify-end">
-              {/* Mismo ancho compacto del botón Confirmar Turno de Reservaciones */}
               <button
                 type="submit"
-                className="w-auto px-5 py-2 rounded-xl bg-neon-cyan hover:brightness-110 text-black font-black text-xs sm:text-sm whitespace-nowrap shadow-[0_0_18px_rgba(0,229,255,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="btn-theme-cta w-auto px-5 py-2.5 rounded-xl hover:brightness-110 font-black text-xs sm:text-sm whitespace-nowrap active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Search className="w-4 h-4" />
                 <span>Buscar Turno</span>
@@ -182,20 +213,24 @@ export const MiTurno: React.FC = () => {
 
         {feedback && (
           <div
-            className={`p-4 rounded-xl border backdrop-blur-md text-xs sm:text-sm font-medium ${
+            className={`p-4 rounded-2xl bg-surface-card/90 backdrop-blur-md border shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 ${
               feedback.type === "success"
-                ? "bg-emerald-950/85 border-emerald-500/50 text-emerald-200"
-                : "bg-rose-950/85 border-rose-500/50 text-rose-200"
+                ? "border-neon-green/45 text-zinc-100"
+                : "border-neon-pink/45 text-zinc-100"
             }`}
           >
-            {feedback.message}
+            {feedback.type === "success" ? (
+              <CheckCircle2 className="w-4 h-4 text-neon-green shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-neon-pink shrink-0" />
+            )}
+            <span>{feedback.message}</span>
           </div>
         )}
 
-        {/* Contenedor con fondo negro oscuro para que las reservas consultadas no se pierdan */}
         {hasSearched && foundBookings && foundBookings.length > 0 && (
-          <section className="p-4 sm:p-5 rounded-2xl bg-black/85 backdrop-blur-md border border-white/10 shadow-2xl space-y-4">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-white pb-2.5 border-b border-white/10">
+          <section className="p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border border-surface-border shadow-xl space-y-4">
+            <h2 className="text-base sm:text-lg font-black text-white pb-2.5 border-b border-white/10">
               Tus reservaciones activas ({foundBookings.length})
             </h2>
             <div className="space-y-3.5">

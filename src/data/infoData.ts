@@ -9,27 +9,32 @@ export const RULES_DATA: RuleItem[] = [
   {
     id: 2,
     description:
-      "El límite para cancelar una reserva es hasta un día antes. Las reservas para el mismo día no pueden ser canceladas.",
+      "Toda reservación debe realizarse con al menos 4 horas de anticipación respecto a la hora actual.",
   },
   {
     id: 3,
     description:
-      "No tomar alimentos ni bebidas del local por cuenta propia, pídelas al encargado.",
+      "El límite para cancelar una reserva es hasta un día antes. Las reservas para el mismo día no pueden ser canceladas.",
   },
   {
     id: 4,
-    description: "No escupir en los tableros.",
+    description:
+      "No tomar alimentos ni bebidas del local por cuenta propia, pídelas al encargado.",
   },
   {
     id: 5,
-    description: "No mover los tableros.",
+    description: "No escupir en los tableros.",
   },
   {
     id: 6,
-    description: "No apagar la luz del local.",
+    description: "No mover los tableros.",
   },
   {
     id: 7,
+    description: "No apagar la luz del local.",
+  },
+  {
+    id: 8,
     description:
       "¡Cuida tus objetos personales! Recuerda que cada objeto olvidado equivale a una caguama acumulada para el cartón",
   },

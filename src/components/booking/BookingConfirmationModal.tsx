@@ -36,7 +36,9 @@ export const BookingConfirmationModal: React.FC<
   if (!booking) return null;
 
   const isMachine1 = booking.machineId === "machine-1";
-  const themeHex = isMachine1 ? "#ff2a75" : "#00e5ff";
+  const themeColor = isMachine1
+    ? "var(--color-neon-pink)"
+    : "var(--color-neon-cyan)";
   const machineLabel = getMachineLabel(booking.machineId);
   const formattedDate = formatDateDMY(booking.date);
   const timeRange = formatTimeSlotRange12(booking.time, booking.durationMinutes);
@@ -57,8 +59,11 @@ export const BookingConfirmationModal: React.FC<
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-confirmed-title"
-        className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto overscroll-contain p-6 sm:p-7 rounded-2xl bg-[#09090b]/95 border text-zinc-100 shadow-[0_0_50px_rgba(0,0,0,0.9)] overflow-x-hidden space-y-5"
-        style={{ borderColor: themeHex, boxShadow: `0 0 35px ${themeHex}33` }}
+        className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto overscroll-contain p-6 sm:p-7 rounded-2xl bg-surface-card/95 border text-zinc-100 shadow-[0_0_50px_rgba(0,0,0,0.9)] overflow-x-hidden space-y-5"
+        style={{
+          borderColor: themeColor,
+          boxShadow: `0 0 35px color-mix(in srgb, ${themeColor} 22%, transparent)`,
+        }}
       >
         <button
           type="button"
@@ -71,13 +76,13 @@ export const BookingConfirmationModal: React.FC<
 
         <div
           className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl pointer-events-none opacity-40"
-          style={{ backgroundColor: themeHex }}
+          style={{ backgroundColor: themeColor }}
         />
 
         <div className="text-center">
           <div
-            className="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center border bg-black/40"
-            style={{ borderColor: themeHex, color: themeHex }}
+            className="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center border bg-surface-elevated/60"
+            style={{ borderColor: themeColor, color: themeColor }}
           >
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -90,25 +95,25 @@ export const BookingConfirmationModal: React.FC<
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div className="p-3 rounded-xl bg-black/50 border border-white/10">
+          <div className="p-3 rounded-xl bg-surface-elevated/75 border border-white/10">
             <span className="text-zinc-400 block">Máquina</span>
-            <strong className="text-sm font-bold mt-0.5 block" style={{ color: themeHex }}>
+            <strong className="text-sm font-bold mt-0.5 block" style={{ color: themeColor }}>
               {machineLabel}
             </strong>
           </div>
-          <div className="p-3 rounded-xl bg-black/50 border border-white/10">
+          <div className="p-3 rounded-xl bg-surface-elevated/75 border border-white/10">
             <span className="text-zinc-400 block">Fecha</span>
             <strong className="text-sm font-bold text-neon-yellow mt-0.5 block">
               {formattedDate}
             </strong>
           </div>
-          <div className="p-3 rounded-xl bg-black/50 border border-white/10">
+          <div className="p-3 rounded-xl bg-surface-elevated/75 border border-white/10">
             <span className="text-zinc-400 block">Horario</span>
             <strong className="text-sm font-bold text-white mt-0.5 block">
               {timeRange}
             </strong>
           </div>
-          <div className="p-3 rounded-xl bg-black/50 border border-white/10">
+          <div className="p-3 rounded-xl bg-surface-elevated/75 border border-white/10">
             <span className="text-zinc-400 block">Modalidad / Jugador</span>
             <strong className="text-sm font-bold text-zinc-100 mt-0.5 block truncate">
               {booking.sessionType} · {booking.bookedBy.nickname}

@@ -108,7 +108,7 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({
         type="submit"
         disabled={isGlobalLoading}
         onClick={() => onGuideToStep("step-5")}
-        className="px-5 py-2 rounded-xl bg-neon-green text-black font-black text-xs sm:text-sm whitespace-nowrap shadow-[0_0_20px_rgba(57,255,20,0.45)] hover:brightness-110 active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+        className="btn-theme-cta px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm whitespace-nowrap hover:brightness-110 active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
       >
         {isGlobalLoading ? (
           <>
@@ -126,7 +126,7 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({
   };
 
   return (
-    <div className="sticky bottom-0 z-40 mt-4 -mx-4 sm:mx-0 px-4 py-2.5 sm:rounded-2xl bg-zinc-950/95 backdrop-blur-xl border-t sm:border border-white/15 shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
+    <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 z-40 mt-4 -mx-4 sm:mx-0 px-4 py-3 sm:rounded-2xl bg-surface-elevated/95 backdrop-blur-xl border-t sm:border border-surface-border shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
       <div className="w-full flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <span

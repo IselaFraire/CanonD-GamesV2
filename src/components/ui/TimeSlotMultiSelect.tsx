@@ -97,7 +97,7 @@ export const TimeSlotMultiSelect: React.FC<TimeSlotMultiSelectProps> = ({
       {error && <span className="block text-[11px] text-red-400">{error}</span>}
 
       {/* Selector de horarios visible y directo (sin dropdown para confirmar en un solo click) */}
-      <div className="p-3 rounded-xl bg-black/60 border border-amber-500/40 space-y-2.5">
+      <div className="p-3 rounded-xl bg-surface-elevated/70 border border-amber-500/40 space-y-2.5">
         {/* Barra de Acciones Rápidas */}
         <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-white/10 text-[11px]">
           <div className="flex items-center gap-1">
@@ -141,7 +141,7 @@ export const TimeSlotMultiSelect: React.FC<TimeSlotMultiSelectProps> = ({
                     ? "bg-amber-950/20 border-amber-900/40 opacity-50 cursor-not-allowed"
                     : isSelected
                       ? "bg-amber-500/20 border-amber-500 text-white shadow-[0_0_10px_rgba(245,158,11,0.2)]"
-                      : "bg-black/50 border-white/10 hover:border-amber-500/40 hover:bg-white/5 text-zinc-300"
+                      : "bg-surface-base/75 border-white/10 hover:border-amber-500/40 hover:bg-white/5 text-zinc-300"
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">

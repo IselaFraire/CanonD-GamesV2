@@ -2,13 +2,17 @@ import { useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBookingStore } from "../../booking";
 import type { MachineId } from "../../../types";
-import { SLOT_DURATION_MINUTES } from "../../../config/scheduleConfig";
+import {
+  MIN_BOOKING_ADVANCE_MINUTES,
+  SLOT_DURATION_MINUTES,
+} from "../../../config/scheduleConfig";
 import { useCurrentTime } from "../../../hooks/useCurrentTime";
 import {
   getCurrentWeekRange,
   isDateInCurrentWeek,
   isDateWithinAllowedBookingWeek,
   isTimeSlotPast,
+  isTimeSlotWithinAdvanceBuffer,
   formatDateToISO,
   formatTime24,
 } from "../../../utils/dateUtils";
@@ -162,6 +166,23 @@ export const useMachineSchedule = () => {
           };
         }
 
+        // 4. Si el bloque aún no ocurre pero está dentro del colchón de 4 horas, inhabilitar reserva
+        if (
+          isTimeSlotWithinAdvanceBuffer(
+            activeDate,
+            time,
+            MIN_BOOKING_ADVANCE_MINUTES,
+            now,
+          )
+        ) {
+          return {
+            status: "too_soon",
+            booking: null,
+            blocked: null,
+            isOnlineMatch: false,
+          };
+        }
+
         return {
           status: "available",
           booking: null,
@@ -229,12 +250,18 @@ export const useMachineSchedule = () => {
   }, [getSlotStatus, isBookingAllowedForActiveDate]);
 
   // Manejo de clic en un horario libre: Redirigir a /reservaciones seleccionando solo máquina y día.
-  // Si el horario específico ya terminó, impedir navegación.
+  // Si el horario específico ya terminó o está dentro del colchón de 4h, impedir navegación.
   const handleSlotSelect = (machineId: MachineId, slotTime?: string) => {
     if (!isBookingAllowedForActiveDate) return;
     if (
       slotTime &&
-      isTimeSlotPast(activeDate, slotTime, SLOT_DURATION_MINUTES, now)
+      (isTimeSlotPast(activeDate, slotTime, SLOT_DURATION_MINUTES, now) ||
+        isTimeSlotWithinAdvanceBuffer(
+          activeDate,
+          slotTime,
+          MIN_BOOKING_ADVANCE_MINUTES,
+          now,
+        ))
     ) {
       return;
     }

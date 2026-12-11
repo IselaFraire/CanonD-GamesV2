@@ -197,7 +197,7 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Cabecera del Panel */}
-      <div className="p-4 sm:p-6 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg shadow-xl">
+      <div className="p-5 sm:p-6 bg-surface-card/90 backdrop-blur-md border border-surface-border rounded-2xl shadow-xl">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="hidden lg:block lg:w-44 shrink-0" aria-hidden="true" />
 

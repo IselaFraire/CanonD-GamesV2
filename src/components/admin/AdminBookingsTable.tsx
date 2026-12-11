@@ -53,7 +53,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
           return (
             <span
               className={`inline-flex items-center gap-1.5 font-bold ${
-                isM1 ? "text-[#ff2a75]" : "text-[#00e5ff]"
+                isM1 ? "text-neon-pink" : "text-neon-cyan"
               }`}
             >
               <Gamepad2 className="w-4 h-4 shrink-0" />
@@ -109,7 +109,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
         width: "11rem",
         render: (b) =>
           b.partnerName ? (
-            <div className="inline-flex items-center gap-1 text-[11px] text-[#00e5ff] font-bold mt-1 mr-4">
+            <div className="inline-flex items-center gap-1 text-[11px] text-neon-cyan font-bold mt-1 mr-4">
               {b.sessionType === "Online match" ? (
                 <Swords className="w-3.5 h-3.5 shrink-0" />
               ) : (
@@ -119,7 +119,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
                 {b.partnerName}
                 {b.streamFacebookLive && (
                   <span
-                    className="absolute -top-2 -right-4 text-[#00e5ff]"
+                    className="absolute -top-2 -right-4 text-neon-cyan"
                     title="Facebook Live"
                   >
                     <Radio className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
           ) : (
             b.streamFacebookLive && (
               <span
-                className="inline-flex items-center gap-1 rounded text-[#00e5ff] text-xs"
+                className="inline-flex items-center gap-1 rounded text-neon-cyan text-xs"
                 title="Facebook Live"
               >
                 <Radio className="w-3.5 h-3.5" />
@@ -169,7 +169,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
   );
 
   return (
-    <div className="relative z-30 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg space-y-4 text-xs shadow-xl">
+    <div className="relative z-30 bg-surface-card/90 backdrop-blur-md border border-surface-border rounded-2xl space-y-4 text-xs shadow-xl">
       {/* Cabecera y Controles de Filtros */}
       <div className="p-4 sm:p-5 pb-0 space-y-3">
         <div className="flex flex-row justify-end gap-2">
@@ -196,12 +196,12 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
                 {
                   value: "machine-1",
                   label: "Phoenix 2 (Máquina 1)",
-                  dotColor: "bg-[#ff2a75]",
+                  dotColor: "bg-neon-pink",
                 },
                 {
                   value: "machine-2",
                   label: "Phoenix 2 (Máquina 2)",
-                  dotColor: "bg-[#00e5ff]",
+                  dotColor: "bg-neon-cyan",
                 },
               ]}
             />
@@ -237,7 +237,7 @@ export const AdminBookingsTable: React.FC<AdminBookingsTableProps> = ({
                   pagination.resetPage();
                   onSearchTermChange(e.target.value);
                 }}
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/60 border border-white/10 text-zinc-200 outline-none hover:border-white/25 focus:border-neon-pink transition-colors"
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-elevated/80 border border-white/10 text-zinc-200 outline-none hover:border-white/25 focus:border-neon-pink transition-colors"
               />
             </div>
           </div>

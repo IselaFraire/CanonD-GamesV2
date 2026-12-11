@@ -29,12 +29,19 @@ jobs:
           cache: "npm"
 
       - name: Configurar GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Calcular subruta base del repositorio
+      - name: Revisión estática (ESLint)
+        run: npm run lint
+
+      - name: Pruebas unitarias (Vitest)
+        run: npm run test:run
+
+      - name: Calcular subruta base de respaldo
         id: base_path
         run: |
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
@@ -45,10 +52,18 @@ jobs:
             echo "value=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Compilar aplicación para producción (modo mock)
+      - name: Compilar aplicación para producción
         env:
-          VITE_BASE_PATH: ${{ steps.base_path.outputs.value }}
-          VITE_DATA_PROVIDER: mock
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path || steps.base_path.outputs.value }}
+          VITE_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          VITE_DATA_PROVIDER: ${{ vars.VITE_DATA_PROVIDER || 'mock' }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_FUNCTIONS_REGION: ${{ vars.VITE_FIREBASE_FUNCTIONS_REGION || 'us-central1' }}
         run: npm run build
 
       - name: Subir artefacto de GitHub Pages

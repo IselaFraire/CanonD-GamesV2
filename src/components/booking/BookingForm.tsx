@@ -10,10 +10,15 @@ import { useBookingStore } from "../../store/bookingStore";
 import { useBookingFormLiveStore } from "../../store/bookingFormLiveStore";
 import { useUiStore } from "../../store/uiStore";
 import type { BookingSlot } from "../../types";
-import { SLOT_DURATION_MINUTES } from "../../config/scheduleConfig";
+import {
+  MIN_BOOKING_ADVANCE_HOURS,
+  MIN_BOOKING_ADVANCE_MINUTES,
+  SLOT_DURATION_MINUTES,
+} from "../../config/scheduleConfig";
 import {
   isDateWithinAllowedBookingWeek,
   isTimeSlotPast,
+  isTimeSlotWithinAdvanceBuffer,
 } from "../../utils/dateUtils";
 import { ModalitySelector, type FriendlyModalityKey } from "./ModalitySelector";
 
@@ -138,6 +143,21 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       );
       return;
     }
+    if (
+      selectedSlots.some((s) =>
+        isTimeSlotWithinAdvanceBuffer(
+          selectedDate,
+          s,
+          MIN_BOOKING_ADVANCE_MINUTES,
+        ),
+      )
+    ) {
+      addToast(
+        "warning",
+        `Solo puedes reservar con al menos ${MIN_BOOKING_ADVANCE_HOURS} horas de anticipación. Elige un horario posterior.`,
+      );
+      return;
+    }
     setIsSubmitting(true);
     showLoader(`APARTANDO TURNO // ${isM1 ? "Máquina 1" : "Máquina 2"}`);
     try {
@@ -181,23 +201,23 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   return (
     <section
       id="booking-step-5"
-      className={`p-4 sm:p-5 rounded-2xl bg-black/65 backdrop-blur-md border transition-all scroll-mt-24 ${
+      className={`p-5 sm:p-6 rounded-2xl bg-surface-card/90 backdrop-blur-md border shadow-xl transition-all scroll-mt-24 ${
         isHighlighted
           ? "border-neon-yellow shadow-[0_0_22px_rgba(255,230,0,0.3)]"
-          : "border-white/10"
+          : "border-surface-border"
       }`}
     >
-      <div className="flex items-center gap-2.5 mb-1">
+      <div className="flex items-center gap-2.5 mb-2.5">
         <span
-          className={`w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
+          className={`w-7 h-7 rounded-full border text-xs font-black flex items-center justify-center shrink-0 ${
             isFormComplete
               ? "bg-neon-green/20 border-neon-green text-neon-green"
               : "bg-neon-yellow/15 border-neon-yellow text-neon-yellow"
           }`}
         >
-          {isFormComplete ? <Check className="w-3.5 h-3.5" /> : "5"}
+          {isFormComplete ? <Check className="w-4 h-4" /> : "5"}
         </span>
-        <h2 className="text-base font-extrabold text-white">
+        <h2 className="text-lg sm:text-xl font-black text-white">
           5. Tus datos para apartar
         </h2>
       </div>
@@ -220,7 +240,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               type="text"
               placeholder="Ej. Carlos o CharliePump"
               {...register("nickname")}
-              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+              className={`w-full px-3.5 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
             />
             {errors.nickname && (
               <p className="text-xs text-rose-400 mt-1">
@@ -243,7 +263,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               maxLength={10}
               placeholder="Ej. 4921234567"
               {...register("phone")}
-              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+              className={`w-full px-3.5 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
             />
             {errors.phone && (
               <p className="text-xs text-rose-400 mt-1">
@@ -270,12 +290,12 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 maxLength={4}
                 placeholder="Ej. 1234"
                 {...register("cancellationPin")}
-                className={`w-full pl-3.5 pr-24 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+                className={`w-full pl-3.5 pr-24 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
               />
               <button
                 type="button"
                 onClick={() => setShowPin((p) => !p)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-zinc-200 hover:text-white flex items-center gap-1 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-surface-elevated/90 border border-white/15 text-xs font-bold text-zinc-200 hover:text-white flex items-center gap-1 cursor-pointer"
               >
                 {showPin ? (
                   <EyeOff className="w-3.5 h-3.5" />
@@ -306,7 +326,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               type="email"
               placeholder="ejemplo@correo.com"
               {...register("email")}
-              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+              className={`w-full px-3.5 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
             />
             {errors.email && (
               <p className="text-xs text-rose-400 mt-1">
@@ -326,7 +346,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         />
 
         {needsPartner && (
-          <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/15">
+          <div className="p-3.5 rounded-xl bg-surface-elevated/50 border border-white/15">
             <label
               htmlFor="b-partner"
               className="block text-sm font-bold text-white mb-1"
@@ -340,7 +360,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               type="text"
               placeholder="Ej. Ana / RivalPump"
               {...register("partnerName")}
-              className={`w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/20 text-white text-base outline-none ${focusRing}`}
+              className={`w-full px-3.5 py-3 rounded-xl bg-surface-base/85 border border-white/20 placeholder:text-zinc-500 text-white text-base outline-none ${focusRing}`}
             />
             {errors.partnerName && (
               <p className="text-xs text-rose-400 mt-1">

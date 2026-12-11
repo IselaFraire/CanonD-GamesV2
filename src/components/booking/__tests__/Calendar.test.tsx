@@ -30,8 +30,11 @@ describe('Calendar', () => {
     const sundayButton = screen.getByRole('button', { name: /15\/11\/2026/i })
 
     expect(yesterdayButton).toBeDisabled()
+    expect(yesterdayButton.className).toContain('hidden')
+    expect(yesterdayButton.className).toContain('md:flex')
     expect(sundayButton).toBeDisabled()
     expect(todayButton).not.toBeDisabled()
+    expect(todayButton.className).not.toContain('hidden')
   })
 
   it('permite cambiar a otro día hábil posterior dentro de la semana actual', () => {

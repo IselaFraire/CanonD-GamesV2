@@ -26,12 +26,12 @@ export const UserBadge: React.FC<UserBadgeProps> = ({
   }
 
   return (
-    <div className="flex items-center gap-1.5 lg:gap-2 pl-2.5 lg:pl-3 border-l border-white/10 shrink-0">
+    <div className="flex items-center gap-1.5 lg:gap-2 lg:pl-3 lg:border-l lg:border-white/10 shrink-0">
       <NavLink
         to="/admin"
         title="Panel de administración"
         className={({ isActive }) =>
-          `flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-bold border transition-all whitespace-nowrap ${
+          `hidden lg:flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-bold border transition-all whitespace-nowrap ${
             isActive
               ? "bg-neon-yellow/15 border-neon-yellow text-neon-yellow shadow-[0_0_10px_rgba(255,230,0,0.3)]"
               : "bg-white/5 border-neon-yellow/35 text-neon-yellow hover:bg-neon-yellow/10 hover:border-neon-yellow"

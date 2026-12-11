@@ -14,15 +14,15 @@ interface PadCellConfig {
 }
 
 const PAD_CELLS: readonly PadCellConfig[] = [
-  { col: 0, row: 0, kind: "ul", color: "#ff2a75", delay: "0.35s" },
+  { col: 0, row: 0, kind: "ul", color: "var(--color-neon-pink)", delay: "0.35s" },
   { col: 1, row: 0 },
-  { col: 2, row: 0, kind: "ur", color: "#ff2a75", delay: "1.1s" },
+  { col: 2, row: 0, kind: "ur", color: "var(--color-neon-pink)", delay: "1.1s" },
   { col: 0, row: 1 },
-  { col: 1, row: 1, kind: "center", color: "#ffe600", delay: "0.75s" },
+  { col: 1, row: 1, kind: "center", color: "var(--color-neon-yellow)", delay: "0.75s" },
   { col: 2, row: 1 },
-  { col: 0, row: 2, kind: "dl", color: "#00e5ff", delay: "0s" },
+  { col: 0, row: 2, kind: "dl", color: "var(--color-neon-cyan)", delay: "0s" },
   { col: 1, row: 2 },
-  { col: 2, row: 2, kind: "dr", color: "#00e5ff", delay: "1.55s" },
+  { col: 2, row: 2, kind: "dr", color: "var(--color-neon-cyan)", delay: "1.55s" },
 ];
 
 const DancePadSvg: React.FC<{ accentBorder: string }> = ({ accentBorder }) => (
@@ -45,7 +45,7 @@ const DancePadSvg: React.FC<{ accentBorder: string }> = ({ accentBorder }) => (
       cy="115"
       r="42"
       fill="none"
-      stroke="#ffe600"
+      stroke="var(--color-neon-yellow)"
       strokeWidth="1.5"
       className="animate-center-ripple"
     />
@@ -95,7 +95,13 @@ export const PiuPadBackground: React.FC<PiuPadBackgroundProps> = ({
   return (
     <div className={`absolute inset-0 overflow-hidden ${className}`}>
       {/* Resplandores ambientales de cabina vía radial-gradient nativo (0% costo de blur en GPU) */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_6%_8%,rgba(255,42,119,0.16)_0%,rgba(255,42,119,0.05)_24%,transparent_52%),radial-gradient(circle_at_94%_92%,rgba(0,229,255,0.16)_0%,rgba(0,229,255,0.05)_24%,transparent_52%)]" />
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 8% 10%, color-mix(in srgb, var(--color-neon-pink) 20%, transparent) 0%, transparent 52%), radial-gradient(circle at 92% 90%, color-mix(in srgb, var(--color-neon-cyan) 20%, transparent) 0%, transparent 52%)",
+        }}
+      />
 
       {/* Malla hexagonal metálica sutil de plataforma */}
       <svg className="absolute inset-0 w-full h-full opacity-[0.14]">
@@ -109,7 +115,7 @@ export const PiuPadBackground: React.FC<PiuPadBackgroundProps> = ({
             <path
               d="M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z M28 64 L28 96"
               fill="none"
-              stroke="#94a3b8"
+              stroke="#a1a1aa"
               strokeWidth="0.8"
             />
           </pattern>
@@ -117,14 +123,14 @@ export const PiuPadBackground: React.FC<PiuPadBackgroundProps> = ({
         <rect width="100%" height="100%" fill="url(#piu-hex-pattern)" />
       </svg>
 
-      {/* Tapete Cabina 1 (Izquierda - Rosa) */}
+      {/* Tapete Cabina 1 (Izquierda - Acento Cabina 1) */}
       <div className="absolute left-[-40px] sm:left-8 top-1/4 w-64 h-64 sm:w-80 sm:h-80 opacity-45 sm:opacity-55 animate-pad-float">
-        <DancePadSvg accentBorder="#ff2a75" />
+        <DancePadSvg accentBorder="var(--color-neon-pink)" />
       </div>
 
-      {/* Tapete Cabina 2 (Derecha - Cyan) */}
+      {/* Tapete Cabina 2 (Derecha - Acento Cabina 2) */}
       <div className="absolute right-[-40px] sm:right-8 bottom-12 sm:top-1/3 w-64 h-64 sm:w-80 sm:h-80 opacity-45 sm:opacity-55 animate-pad-float-mirror">
-        <DancePadSvg accentBorder="#00e5ff" />
+        <DancePadSvg accentBorder="var(--color-neon-cyan)" />
       </div>
     </div>
   );

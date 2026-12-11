@@ -39,7 +39,7 @@ export const AdminBlockModal: React.FC<AdminBlockModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in overscroll-none">
-      <div className="relative w-full max-w-lg p-6 rounded-2xl bg-zinc-950 border border-amber-500/40 text-zinc-100 shadow-[0_0_30px_rgba(245,158,11,0.2)] max-h-[92vh] overflow-y-auto overflow-x-hidden overscroll-contain">
+      <div className="relative w-full max-w-lg p-6 rounded-2xl bg-surface-card/95 border border-amber-500/40 text-zinc-100 shadow-[0_0_30px_rgba(245,158,11,0.2)] max-h-[92vh] overflow-y-auto overflow-x-hidden overscroll-contain">
         <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
           <h3 className="text-sm font-bold uppercase text-amber-300 flex items-center gap-2">
             <Ban className="w-4 h-4" />
@@ -63,17 +63,17 @@ export const AdminBlockModal: React.FC<AdminBlockModalProps> = ({
                 value={blockMachine}
                 onChange={onBlockMachineChange}
                 colorScheme="amber"
-                buttonClassName="py-2.5 px-3 bg-black/70 border-white/15 hover:border-white/30"
+                buttonClassName="py-2.5 px-3 bg-surface-elevated/80 border-white/15 hover:border-white/30"
                 options={[
                   {
                     value: "machine-1",
                     label: "Phoenix 2 (Máquina 1)",
-                    dotColor: "bg-[#ff2a75]",
+                    dotColor: "bg-neon-pink",
                   },
                   {
                     value: "machine-2",
                     label: "Phoenix 2 (Máquina 2)",
-                    dotColor: "bg-[#00e5ff]",
+                    dotColor: "bg-neon-cyan",
                   },
                 ]}
               />
@@ -90,7 +90,7 @@ export const AdminBlockModal: React.FC<AdminBlockModalProps> = ({
                 colorScheme="amber"
                 align="right"
                 placeholder="dd/mm/aaaa"
-                buttonClassName="py-2.5 px-3 bg-black/70 border-white/15 hover:border-white/30"
+                buttonClassName="py-2.5 px-3 bg-surface-elevated/80 border-white/15 hover:border-white/30"
               />
             </div>
           </div>
@@ -114,7 +114,7 @@ export const AdminBlockModal: React.FC<AdminBlockModalProps> = ({
               placeholder="Ej. Mantenimiento de sensores, calibración..."
               value={blockReason}
               onChange={(e) => onBlockReasonChange(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg bg-black/70 border border-white/15 text-zinc-200 outline-none hover:border-white/30 focus:border-amber-500 transition-colors"
+              className="w-full px-3 py-2.5 rounded-lg bg-surface-elevated/80 border border-white/15 text-zinc-200 outline-none hover:border-white/30 focus:border-amber-500 transition-colors"
             />
           </div>
 

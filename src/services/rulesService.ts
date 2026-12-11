@@ -1,8 +1,6 @@
 import type { IRulesService } from "./IRulesService";
 import type { RuleItem } from "../types";
 import { RULES_DATA } from "../data/infoData";
-import { isFirebaseProviderEnabled } from "../config/firebaseConfig";
-import { FirebaseRulesService } from "./firebase/firebaseRulesService";
 
 const RULES_STORAGE_KEY = "canond_rules_data";
 const LEGACY_RULES_STORAGE_KEY = "canond-rules-storage";
@@ -88,6 +86,38 @@ export class MockRulesService implements IRulesService {
   }
 }
 
-export const rulesService: IRulesService = isFirebaseProviderEnabled()
-  ? new FirebaseRulesService()
-  : new MockRulesService();
+class LazyFirebaseRulesService implements IRulesService {
+  private delegatePromise?: Promise<IRulesService>;
+
+  private getDelegate(): Promise<IRulesService> {
+    this.delegatePromise ??= import("./firebase/firebaseRulesService").then(
+      ({ FirebaseRulesService }) => new FirebaseRulesService(),
+    );
+    return this.delegatePromise;
+  }
+
+  async getRules(): Promise<RuleItem[]> {
+    return (await this.getDelegate()).getRules();
+  }
+
+  async addRule(description: string): Promise<RuleItem> {
+    return (await this.getDelegate()).addRule(description);
+  }
+
+  async updateRule(id: number, description: string): Promise<boolean> {
+    return (await this.getDelegate()).updateRule(id, description);
+  }
+
+  async deleteRule(id: number): Promise<boolean> {
+    return (await this.getDelegate()).deleteRule(id);
+  }
+
+  async resetToDefaults(): Promise<RuleItem[]> {
+    return (await this.getDelegate()).resetToDefaults();
+  }
+}
+
+export const rulesService: IRulesService =
+  import.meta.env.VITE_DATA_PROVIDER === "firebase"
+    ? new LazyFirebaseRulesService()
+    : new MockRulesService();

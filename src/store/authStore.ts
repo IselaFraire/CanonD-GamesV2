@@ -2,8 +2,6 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { LoginCredentials, UserProfile } from "../types/auth";
 import { authService } from "../services/authService";
-import { isFirebaseProviderEnabled } from "../config/firebaseConfig";
-import { subscribeFirebaseAuthSession } from "../services/firebase/firebaseAuthService";
 
 interface AuthState {
   user: UserProfile | null;
@@ -84,20 +82,25 @@ export const useAuthStore = create<AuthState>()(
   ),
 );
 
-if (typeof window !== "undefined" && isFirebaseProviderEnabled()) {
-  try {
-    subscribeFirebaseAuthSession(() => {
-      if (useAuthStore.getState().isAuthenticated) {
-        useAuthStore.setState({
-          user: null,
-          token: null,
-          isAuthenticated: false,
-          isAdmin: false,
-          authError: null,
-        });
-      }
+if (
+  typeof window !== "undefined" &&
+  import.meta.env.VITE_DATA_PROVIDER === "firebase"
+) {
+  import("../services/firebase/firebaseAuthService")
+    .then(({ subscribeFirebaseAuthSession }) => {
+      subscribeFirebaseAuthSession(() => {
+        if (useAuthStore.getState().isAuthenticated) {
+          useAuthStore.setState({
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            isAdmin: false,
+            authError: null,
+          });
+        }
+      });
+    })
+    .catch((err) => {
+      console.error("No se pudo suscribir al estado de Firebase Auth:", err);
     });
-  } catch (err) {
-    console.error("No se pudo suscribir al estado de Firebase Auth:", err);
-  }
 }

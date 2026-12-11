@@ -45,7 +45,7 @@ export function DataTable<T>({
   emptyMessage = "No se encontraron registros.",
   maxHeightClassName = "max-h-[300px]",
   minTableWidthClassName = "min-w-[640px]",
-  wrapperClassName = "border-t border-white/10 overflow-hidden rounded-b-lg",
+  wrapperClassName = "border-t border-white/10 overflow-hidden rounded-b-2xl",
   enablePagination = true,
   initialPageSize = DEFAULT_PAGE_SIZE_OPTIONS[0],
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
@@ -105,7 +105,7 @@ export function DataTable<T>({
             <div className={`w-full ${minTableWidthClassName}`}>
               {/* Encabezados fijos (fuera del contenedor de scroll vertical) */}
               <div
-                className="bg-[#08080c] border-b border-white/10"
+                className="bg-surface-elevated border-b border-white/10"
                 style={
                   scrollbarOffset > 0
                     ? { paddingRight: `${scrollbarOffset}px` }
@@ -128,7 +128,7 @@ export function DataTable<T>({
                         return (
                           <th
                             key={col.key}
-                            className={`bg-[#08080c] px-4 py-3 whitespace-nowrap ${alignClass} ${
+                            className={`bg-surface-elevated px-4 py-3 whitespace-nowrap ${alignClass} ${
                               col.headerClassName ?? ""
                             }`}
                           >

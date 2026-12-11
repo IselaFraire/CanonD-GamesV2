@@ -76,7 +76,7 @@ export const AdminLogin: React.FC = () => {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-neon-pink/15 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute bottom-1/4 left-1/3 w-80 h-80 bg-neon-yellow/10 rounded-full blur-[90px] pointer-events-none" />
 
-      <div className="relative w-full max-w-md p-6 sm:p-8 rounded-2xl bg-black/90 backdrop-blur-xl border border-neon-pink/40 shadow-[0_0_40px_rgba(255,42,119,0.25)] space-y-6">
+      <div className="relative w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface-card/90 backdrop-blur-xl border border-neon-pink/40 shadow-[0_0_40px_rgba(255,42,119,0.25)] space-y-6">
         {/* Cabecera Terminal */}
         <div className="text-center space-y-2">
           <div className="w-14 h-14 mx-auto rounded-xl border border-neon-pink/60 bg-neon-pink/10 flex items-center justify-center text-neon-pink shadow-[0_0_15px_rgba(255,42,119,0.4)]">
@@ -121,11 +121,11 @@ export const AdminLogin: React.FC = () => {
                 placeholder="admin@canondgames.mx"
                 disabled={isLoading}
                 {...register("emailOrNickname")}
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-black/70 border border-white/15 focus:border-neon-pink focus:ring-1 focus:ring-neon-pink text-white font-mono text-sm outline-none transition-all placeholder:text-zinc-600 disabled:opacity-50"
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-elevated/75 border border-white/15 focus:border-neon-pink focus:ring-1 focus:ring-neon-pink text-white font-mono text-sm outline-none transition-all placeholder:text-zinc-500 disabled:opacity-50"
               />
             </div>
             {errors.emailOrNickname && (
-              <p className="text-[11px] font-mono text-neon-yellow mt-1">
+              <p className="text-[11px] font-mono text-amber-300 mt-1">
                 {errors.emailOrNickname.message}
               </p>
             )}
@@ -148,7 +148,7 @@ export const AdminLogin: React.FC = () => {
                 placeholder="••••••••"
                 disabled={isLoading}
                 {...register("password")}
-                className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-black/70 border border-white/15 focus:border-neon-pink focus:ring-1 focus:ring-neon-pink text-white font-mono text-sm outline-none transition-all placeholder:text-zinc-600 disabled:opacity-50"
+                className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-surface-elevated/75 border border-white/15 focus:border-neon-pink focus:ring-1 focus:ring-neon-pink text-white font-mono text-sm outline-none transition-all placeholder:text-zinc-500 disabled:opacity-50"
               />
               <button
                 type="button"
@@ -160,7 +160,7 @@ export const AdminLogin: React.FC = () => {
               </button>
             </div>
             {errors.password && (
-              <p className="text-[11px] font-mono text-neon-yellow mt-1">
+              <p className="text-[11px] font-mono text-amber-300 mt-1">
                 {errors.password.message}
               </p>
             )}
@@ -170,7 +170,7 @@ export const AdminLogin: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 px-4 rounded-xl font-mono font-bold uppercase tracking-wider text-xs transition-all duration-300 flex items-center justify-center gap-2 bg-neon-pink hover:bg-[#ff1464] text-white shadow-[0_0_20px_rgba(255,42,119,0.4)] hover:shadow-[0_0_25px_rgba(255,42,119,0.7)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl font-mono font-bold uppercase tracking-wider text-xs transition-all duration-300 flex items-center justify-center gap-2 bg-neon-pink-cta hover:bg-neon-pink text-white shadow-[0_0_20px_rgba(255,42,119,0.4)] hover:shadow-[0_0_25px_rgba(255,42,119,0.7)] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? (
               <>

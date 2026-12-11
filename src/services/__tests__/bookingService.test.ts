@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MockBookingService, SlotCollisionError } from "../bookingService";
 import type { BookingSlot } from "../../types";
 import { formatDateToISO } from "../../utils/dateUtils";
@@ -33,6 +33,10 @@ describe("MockBookingService", () => {
   beforeEach(() => {
     localStorage.clear();
     service = new MockBookingService();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("agrega y consulta reservaciones por máquina y fecha", async () => {
@@ -123,11 +127,15 @@ describe("MockBookingService", () => {
   });
 
   it("valida PIN y límite de fecha al cancelar una reservación", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 11, 9, 0, 0)); // 9:00 AM (+7h antes del turno de 16:00)
+
     const futureBooking = createSampleBooking({ id: "b-future" });
     const todayISO = formatDateToISO(new Date());
     const sameDayBooking = createSampleBooking({
       id: "b-today",
       date: todayISO,
+      time: "16:00",
     });
 
     await service.addBooking(futureBooking);
@@ -145,6 +153,29 @@ describe("MockBookingService", () => {
     const adminCancel = await service.adminCancelBooking("b-today");
     expect(adminCancel).toBe(true);
     expect(await service.getBookings()).toHaveLength(0);
+  });
+
+  it("rechaza crear una reservación con menos de 4 horas de anticipación", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 11, 13, 0, 0)); // 1:00 PM
+
+    const tooSoonBooking = createSampleBooking({
+      id: "b-too-soon",
+      date: "2026-11-11",
+      time: "16:30", // Solo 3h 30m de anticipación
+    });
+    await expect(service.addBooking(tooSoonBooking)).rejects.toThrow(
+      /4 horas de anticipación/i,
+    );
+
+    const allowedBooking = createSampleBooking({
+      id: "b-allowed-4h",
+      date: "2026-11-11",
+      time: "17:00", // Exactamente 4h de anticipación
+    });
+    await expect(service.addBooking(allowedBooking)).resolves.toEqual(
+      allowedBooking,
+    );
   });
 
   it("bloquea y desbloquea horarios por mantenimiento", async () => {

@@ -5,9 +5,9 @@ import { TimeSlotGrid } from '../TimeSlotGrid'
 
 describe('TimeSlotGrid', () => {
   beforeEach(() => {
-    // Fijar reloj en miércoles 11 de noviembre de 2026 a las 12:00
+    // Fijar reloj en miércoles 11 de noviembre de 2026 a las 10:00 AM (4h30m antes del primer turno 2:30 PM)
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 10, 11, 12, 0, 0))
+    vi.setSystemTime(new Date(2026, 10, 11, 10, 0, 0))
 
     useBookingStore.setState({
       selectedMachine: 'machine-1',
@@ -123,5 +123,48 @@ describe('TimeSlotGrid', () => {
     expect(screen.queryByText(/JugadorUno/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/JugadorDos/i)).not.toBeInTheDocument()
     expect(screen.getAllByText('Ocupado')).toHaveLength(2)
+  })
+
+  it('inhabilita bloques dentro del colchón de 4 horas con etiqueta "Requiere 4h antes" y habilita a partir de +4h', () => {
+    // A la 1:00 PM (13:00), los bloques de 2:30 PM a 4:30 PM (5 bloques) quedan inhabilitados y 5:00 PM queda libre
+    vi.setSystemTime(new Date(2026, 10, 11, 13, 0, 0))
+    useBookingStore.setState({
+      selectedDate: '2026-11-11',
+      selectedDuration: 60,
+      selectedSlots: [],
+    })
+
+    render(<TimeSlotGrid />)
+
+    expect(screen.getAllByText('Requiere 4h antes')).toHaveLength(5)
+    expect(
+      screen.queryByRole('button', { name: /4:30 PM - 5:00 PM/i }),
+    ).not.toBeInTheDocument()
+
+    const slot1700 = screen.getByRole('button', {
+      name: /5:00 PM - 5:30 PM/i,
+    })
+    fireEvent.click(slot1700)
+    expect(useBookingStore.getState().selectedSlots).toEqual(['17:00', '17:30'])
+  })
+
+  it('muestra aviso superior cuando hoy ya no tiene bloques con 4 horas de anticipación (ej. después de las 5:30 PM)', () => {
+    vi.setSystemTime(new Date(2026, 10, 11, 18, 0, 0)) // 6:00 PM (local abierto, pero último bloque es 9:30 PM)
+    useBookingStore.setState({
+      selectedDate: '2026-11-11',
+      selectedDuration: 60,
+      selectedSlots: [],
+    })
+
+    render(<TimeSlotGrid />)
+
+    expect(
+      screen.getByText(
+        /las reservaciones requieren al menos 4 horas de anticipación/i,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /9:30 PM - 10:00 PM/i }),
+    ).not.toBeInTheDocument()
   })
 })
